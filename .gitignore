@@ -1,0 +1,12 @@
+# Build output
+dist/
+*.exe
+/ExifFrame
+/exifframe
+*.zip
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
