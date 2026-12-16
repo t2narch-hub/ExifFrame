@@ -1,0 +1,60 @@
+EXIFFRAME - Thêm khung viền + thông tin EXIF cho ảnh (portable, không cần cài đặt)
+================================================================================
+
+CÁCH DÙNG
+1. Giải nén thư mục ExifFrame ra bất kỳ đâu (Desktop, USB...).
+2. Chạy ExifFrame.exe -> mở cửa sổ ứng dụng riêng (không qua trình duyệt).
+3. Kéo thả ảnh JPG vào cửa sổ (chọn nhiều ảnh được), chỉnh kiểu khung bên trái.
+4. Bấm "Xuất ảnh này" hoặc "Xuất tất cả". Ảnh lưu vào thư mục "output" cạnh file exe
+   (bấm "Thư mục output" để mở). Ảnh gốc không bị thay đổi.
+   - "Xuất tất cả": tự tạo thư mục con theo ngày xuất, dạng yymmdd_exif_styled_photos
+     (vd: output\261114_exif_styled_photos). Xuất nhiều lần trong ngày -> chung 1 thư mục.
+   - "Xuất đã chọn (N)": chỉ xuất các ảnh đã chọn, cũng vào thư mục yymmdd_exif_styled_photos.
+     Chọn nhiều ảnh: tick ô vuông góc dưới thumbnail, Ctrl+click từng ảnh,
+     Shift+click để chọn cả dải, hoặc nút "Chọn tất cả" / "Bỏ chọn".
+   - "Xuất ảnh này": lưu thẳng vào thư mục output.
+   - "⟲ Reset danh sách ảnh": bỏ hết ảnh khỏi danh sách để thêm lại từ đầu
+     (không xóa file ảnh gốc hay ảnh đã xuất).
+5. Đóng cửa sổ là thoát.
+
+PRESET THEO DÒNG MÁY
+- Chỉnh khung như ý -> gõ tên ở ô "Tên preset mới" -> bấm "+ Lưu mới".
+- Mở 1 ảnh chụp từ máy đó -> chọn preset -> bấm "Gán cho máy: ..." .
+  Từ đó, ảnh của máy này sẽ tự áp preset (có nhãn xanh trên thumbnail),
+  kể cả khi "Xuất tất cả" một lô ảnh lẫn nhiều máy.
+- "Lưu đè" để cập nhật preset đang chọn bằng setting hiện tại.
+- Preset lưu tại %APPDATA%\ExifFrame\presets.json -> DÙNG CHUNG CHO MỌI PHIÊN BẢN.
+  Ra bản mới chỉ cần giải nén và chạy, preset vẫn còn nguyên.
+- Lần đầu chạy bản mới (từ v6), app tự tìm presets.json của bản cũ nằm cạnh nó
+  (vd ..\ExifFrame\ hoặc ..\ExifFrame_v5\) và nạp vào.
+- Một bản sao presets.json cũng được ghi cạnh exe (tiện chép USB).
+- "Xuất file preset": lưu toàn bộ preset ra file .json trong thư mục output (sao lưu,
+  gửi bạn bè, chuyển máy). "Nhập file preset": nạp lại từ file .json (trùng tên = ghi đè).
+
+TÍNH NĂNG
+- 4 bố cục: Giữa (giống Exif Styler), Hai bên, 1 dòng, Chỉ viền
+- Khung trắng / đen / màu tùy ý; chỉnh độ dày viền, vùng chữ, tỉ lệ (1:1, 4:5, 9:16...)
+- Bóng đổ, bo góc ảnh; chọn font, cỡ chữ, định dạng ngày
+- Tự đọc EXIF: hãng, máy, ống kính, tiêu cự, khẩu, tốc, ISO, ngày chụp
+- Sửa tay tên máy / thông số / ngày, chọn phạm vi áp dụng:
+    Tất cả ảnh  |  Ảnh cùng dòng máy (được nhớ cho lần sau)  |  Chỉ ảnh đang chọn
+  Ưu tiên: Chỉ ảnh đang chọn > Cùng dòng máy > Tất cả ảnh > EXIF.
+- Giữ nguyên EXIF gốc trong file xuất
+- Mọi xử lý chạy trên máy bạn, không gửi ảnh lên mạng. Cài đặt được nhớ cho lần sau
+  (dùng chung cho mọi phiên bản).
+
+YÊU CẦU
+- Windows 10/11 64-bit. Cần "Microsoft Edge WebView2 Runtime" — có sẵn trên Win 10/11
+  cập nhật. Nếu thiếu, chương trình sẽ báo và mở trang tải về.
+
+LƯU Ý
+- Bỏ cảnh báo "Windows protected your PC" (SmartScreen):
+  Cách 1: TRƯỚC khi giải nén, chuột phải file ExifFrame.zip -> Properties ->
+          tick "Unblock" ở dưới cùng -> OK -> rồi mới giải nén. Hết cảnh báo vĩnh viễn.
+  Cách 2: Nếu đã giải nén: chuột phải ExifFrame.exe -> Properties -> tick "Unblock" -> OK.
+  Cách 3: Khi cảnh báo hiện ra: bấm "More info" -> "Run anyway" (chỉ cần 1 lần).
+- Muốn lưu sang thư mục khác: tạo shortcut tới exe và thêm đường dẫn vào cuối,
+  ví dụ:  ExifFrame.exe "D:\Anh\Da_khung"
+
+LOGO
+- Logo ExifFrame do Claude thiết kế riêng cho ứng dụng (thư mục logo: .svg, .png, .ico).

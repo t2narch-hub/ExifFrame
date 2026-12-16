@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>ExifFrame v10</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:#1e1f22;color:#ddd;height:100vh;display:flex;flex-direction:column}
+  header{padding:10px 16px;background:#141517;display:flex;align-items:center;gap:12px;border-bottom:1px solid #2c2d31}
+  header .logo{width:28px;height:28px;display:block}
+  header h1{font-size:16px;margin:0;font-weight:600;color:#fff}
+  header .sp{flex:1}
+  button,.btn{background:#2f6fed;color:#fff;border:0;border-radius:6px;padding:7px 14px;font:inherit;font-size:13px;cursor:pointer}
+  button.sec{background:#34363b}
+  button:disabled{opacity:.5;cursor:default}
+  main{flex:1;display:flex;min-height:0}
+  #side{width:320px;overflow:auto;background:#191a1d;border-right:1px solid #2c2d31;padding:12px 14px}
+  #center{flex:1;display:flex;flex-direction:column;min-width:0}
+  #stage{flex:1;display:flex;align-items:center;justify-content:center;padding:20px;min-height:0;position:relative}
+  #stage canvas{max-width:100%;max-height:100%;box-shadow:0 4px 30px #0008}
+  #drop{position:absolute;inset:20px;border:2px dashed #444;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;color:#888;font-size:15px;text-align:center}
+  body.drag #drop{border-color:#2f6fed;color:#cfe0ff;background:#2f6fed22;display:flex!important}
+  #thumbs{height:96px;display:flex;gap:8px;padding:8px 12px;overflow-x:auto;background:#141517;border-top:1px solid #2c2d31}
+  #thumbs .t{height:78px;flex:none;position:relative;cursor:pointer;border:2px solid transparent;border-radius:4px}
+  #thumbs .t.sel{border-color:#2f6fed}
+  #thumbs .t img{height:74px;display:block;border-radius:2px}
+  #thumbs .t .x{position:absolute;top:2px;right:2px;background:#000a;color:#fff;border-radius:50%;width:18px;height:18px;font-size:12px;line-height:18px;text-align:center;display:none}
+  #thumbs .t:hover .x{display:block}
+  #thumbs .t .ck{position:absolute;bottom:3px;right:3px;width:20px;height:20px;border-radius:4px;border:2px solid #fff;background:#0006;color:#fff;font-size:13px;line-height:16px;text-align:center;font-weight:700}
+  #thumbs .t.chk .ck{background:#2f6fed;border-color:#2f6fed}
+  #thumbs .t.chk{outline:2px solid #2f6fed88;outline-offset:1px}
+  #tbar{display:flex;align-items:center;gap:6px;padding:6px 12px;background:#141517;border-top:1px solid #2c2d31;font-size:12px;color:#8a8d94}
+  #tbar button{padding:4px 10px;font-size:12px}
+  #tbar .sp{flex:1}
+  #thumbs .t .ok{position:absolute;bottom:3px;left:3px;background:#1a9b4b;color:#fff;font-size:10px;padding:0 4px;border-radius:3px}
+  h3{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#8a8d94;margin:16px 0 8px}
+  h3:first-child{margin-top:4px}
+  label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;margin:6px 0}
+  label span.v{color:#8a8d94;font-size:12px;min-width:34px;text-align:right}
+  input[type=range]{flex:1;max-width:140px}
+  select,input[type=text],input[type=number]{background:#26282c;color:#eee;border:1px solid #3a3c41;border-radius:5px;padding:5px 7px;font:inherit;font-size:13px;width:160px}
+  input[type=text].w{width:100%}
+  input[type=color]{width:40px;height:26px;border:0;background:none;padding:0}
+  .row{display:flex;gap:6px;flex-wrap:wrap}
+  .seg{display:flex;background:#26282c;border-radius:6px;padding:2px}
+  .seg button{background:none;color:#aaa;padding:5px 9px;font-size:12px}
+  .seg button.on{background:#3d4048;color:#fff}
+  .meta{font-size:12px;color:#9a9da4;background:#222327;border-radius:6px;padding:8px;line-height:1.6;word-break:break-word}
+  #status{font-size:12px;color:#9a9da4}
+  .pbox{background:#222327;border:1px solid #2e3035;border-radius:8px;padding:10px}
+  .pbox select{width:100%}
+  .pbox .row{margin-top:7px}
+  .pbox .row button{flex:1;padding:6px 8px;font-size:12px}
+  .pbox input[type=text]{flex:1;width:auto;min-width:0}
+  .pbox .row{flex-wrap:nowrap}
+  .tag{display:inline-block;background:#2f6fed33;color:#bcd2ff;border-radius:4px;padding:1px 6px;margin:2px 3px 0 0;font-size:11px}
+  #thumbs .t .pn{position:absolute;top:3px;left:3px;background:#2f6fedcc;color:#fff;font-size:10px;padding:0 4px;border-radius:3px;max-width:90%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  #splash{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+    background:radial-gradient(circle at 70% 25%,#2a2318 0%,#121214 55%,#0b0b0c 100%);transition:opacity .45s ease}
+  #splash svg{width:150px;height:150px;animation:pop .6s cubic-bezier(.2,.9,.3,1.2) both}
+  #splash .nm{font-size:26px;font-weight:600;color:#f4ecdc;letter-spacing:.04em;animation:fade .6s .15s both}
+  #splash .sub{font-size:11px;letter-spacing:.3em;color:#c9a35a;text-transform:uppercase;animation:fade .6s .3s both}
+  #splash.hide{opacity:0;pointer-events:none}
+  @keyframes pop{from{transform:scale(.7) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  #drop .dl svg{width:96px;height:96px;opacity:.9}
+  #modal{position:fixed;inset:0;z-index:98;background:#0008;display:none;align-items:center;justify-content:center}
+  #modal.on{display:flex}
+  #modal .box{background:#26282c;border:1px solid #3a3c41;border-radius:10px;padding:18px 20px;min-width:320px;max-width:460px;box-shadow:0 10px 40px #000a}
+  #modal .msg{white-space:pre-wrap;font-size:14px;line-height:1.5;margin-bottom:16px;color:#eee}
+  #modal .bt{display:flex;justify-content:flex-end;gap:8px}
+  .hint{font-size:11px;color:#777;margin:4px 0}
+</style>
+</head>
+<body>
+<div id="splash"><svg xmlns="http://www.w3.org/2000/svg" viewBox="56 60 400 400">
+  <defs>
+    <linearGradient id="scard" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#FBF7EE"/><stop offset="1" stop-color="#E9DCC2"/>
+    </linearGradient>
+    <linearGradient id="ssky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1B2026"/><stop offset="1" stop-color="#0E1013"/>
+    </linearGradient>
+    <linearGradient id="sgold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E2B866"/><stop offset="1" stop-color="#B98A3E"/>
+    </linearGradient>
+    <clipPath id="sphoto"><rect x="140" y="120" width="232" height="208" rx="20"/></clipPath>
+    <filter id="ssh" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+  <g transform="rotate(6 256 256)">
+    <!-- card -->
+    <rect x="108" y="88" width="296" height="352" rx="44" fill="url(#scard)" filter="url(#ssh)"/>
+    <!-- photo -->
+    <g clip-path="url(#sphoto)">
+      <rect x="140" y="120" width="232" height="208" fill="url(#ssky)"/>
+      <circle cx="205" cy="200" r="34" fill="url(#sgold)"/>
+      <path d="M120 330 L215 228 L262 276 L300 238 L392 330 Z" fill="#2B3138"/>
+      <path d="M215 228 L240 255 L226 252 L215 262 L203 250 Z" fill="#E9DCC2" opacity="0.85"/>
+      <path d="M120 330 L190 290 L250 312 L320 282 L392 318 L392 340 L120 340 Z" fill="#151A1F"/>
+    </g>
+    <!-- exif lines -->
+    <rect x="168" y="358" width="176" height="14" rx="7" fill="#2A2D33"/>
+    <rect x="212" y="388" width="88" height="10" rx="5" fill="url(#sgold)"/>
+  </g>
+</svg><div class="nm">ExifFrame</div><div class="sub">Frame · Exif · Style</div></div>
+<div id="modal"><div class="box"><div class="msg" id="modalMsg"></div><div class="bt"><button class="sec" id="modalNo">Hủy</button><button id="modalYes">OK</button></div></div></div>
+<header>
+  <span class="logo"><svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="56 60 400 400">
+  <defs>
+    <linearGradient id="hcard" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#FBF7EE"/><stop offset="1" stop-color="#E9DCC2"/>
+    </linearGradient>
+    <linearGradient id="hsky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1B2026"/><stop offset="1" stop-color="#0E1013"/>
+    </linearGradient>
+    <linearGradient id="hgold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E2B866"/><stop offset="1" stop-color="#B98A3E"/>
+    </linearGradient>
+    <clipPath id="hphoto"><rect x="140" y="120" width="232" height="208" rx="20"/></clipPath>
+    <filter id="hsh" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+  <g transform="rotate(6 256 256)">
+    <!-- card -->
+    <rect x="108" y="88" width="296" height="352" rx="44" fill="url(#hcard)" filter="url(#hsh)"/>
+    <!-- photo -->
+    <g clip-path="url(#hphoto)">
+      <rect x="140" y="120" width="232" height="208" fill="url(#hsky)"/>
+      <circle cx="205" cy="200" r="34" fill="url(#hgold)"/>
+      <path d="M120 330 L215 228 L262 276 L300 238 L392 330 Z" fill="#2B3138"/>
+      <path d="M215 228 L240 255 L226 252 L215 262 L203 250 Z" fill="#E9DCC2" opacity="0.85"/>
+      <path d="M120 330 L190 290 L250 312 L320 282 L392 318 L392 340 L120 340 Z" fill="#151A1F"/>
+    </g>
+    <!-- exif lines -->
+    <rect x="168" y="358" width="176" height="14" rx="7" fill="#2A2D33"/>
+    <rect x="212" y="388" width="88" height="10" rx="5" fill="url(#hgold)"/>
+  </g>
+</svg></span>
+  <h1>ExifFrame <span style="font-size:11px;color:#8a8d94;font-weight:400">v10</span></h1>
+  <button class="sec" id="btnAdd">+ Thêm ảnh</button>
+  <input type="file" id="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg" multiple hidden>
+  <span id="status"></span>
+  <span class="sp"></span>
+  <button class="sec" id="btnOpen" title="Mở thư mục chứa ảnh đã xuất">📂 Thư mục output</button>
+  <button id="btnOne" disabled>Xuất ảnh này</button>
+  <button id="btnSel" disabled>Xuất đã chọn (0)</button>
+  <button id="btnAll" disabled>Xuất tất cả</button>
+</header>
+<main>
+  <aside id="side">
+    <h3>Preset</h3>
+    <div class="pbox">
+      <select id="presetSel"></select>
+      <div class="row">
+        <button class="sec" id="pSave" title="Ghi đè preset đang chọn bằng setting hiện tại">💾 Lưu đè</button>
+        <button class="sec" id="pDel">🗑 Xóa</button>
+      </div>
+      <div class="row">
+        <input type="text" id="pName" placeholder="Tên preset mới, vd: Kodak FZ55">
+        <button id="pNew" style="flex:none">+ Lưu mới</button>
+      </div>
+      <label style="margin-top:10px">Tự áp preset theo dòng máy <input type="checkbox" id="autoPreset" checked></label>
+      <div class="row"><button class="sec" id="pBind" disabled>🔗 Gán preset cho máy đang chọn</button></div>
+      <div class="hint" id="pInfo"></div>
+      <div class="row">
+        <button class="sec" id="pExport" title="Lưu toàn bộ preset ra file .json (để sao lưu / chép sang máy khác)">⬇ Xuất file preset</button>
+        <button class="sec" id="pImport" title="Nạp preset từ file .json">⬆ Nhập file preset</button>
+      </div>
+      <input type="file" id="pImportFile" accept=".json,application/json" hidden>
+      <div class="hint" id="pPath"></div>
+    </div>
+
+    <h3>Kiểu bố cục</h3>
+    <div class="seg" id="layout">
+      <button data-v="center" class="on">Giữa</button>
+      <button data-v="split">Hai bên</button>
+      <button data-v="line">1 dòng</button>
+      <button data-v="none">Chỉ viền</button>
+    </div>
+
+    <h3>Khung</h3>
+    <label>Màu khung
+      <span class="row">
+        <span class="seg" id="colorPreset"><button data-v="#ffffff" class="on">Trắng</button><button data-v="#000000">Đen</button></span>
+        <input type="color" id="frameColor" value="#ffffff">
+      </span>
+    </label>
+    <label>Viền cạnh <input type="range" id="border" min="0" max="15" step="0.1" value="3.7"><span class="v" id="borderV"></span></label>
+    <label>Vùng chữ dưới <input type="range" id="bottom" min="0" max="40" step="0.5" value="14"><span class="v" id="bottomV"></span></label>
+    <label>Tỉ lệ khung
+      <select id="aspect">
+        <option value="0">Theo ảnh</option>
+        <option value="1">1:1 (vuông)</option>
+        <option value="0.8">4:5 (dọc)</option>
+        <option value="0.75">3:4 (dọc)</option>
+        <option value="0.5625">9:16 (story)</option>
+        <option value="1.25">5:4 (ngang)</option>
+        <option value="1.5">3:2 (ngang)</option>
+        <option value="1.7778">16:9 (ngang)</option>
+      </select>
+    </label>
+    <label>Bóng đổ ảnh <input type="range" id="shadow" min="0" max="10" step="1" value="0"><span class="v" id="shadowV"></span></label>
+    <label>Bo góc ảnh <input type="range" id="radius" min="0" max="5" step="0.1" value="0"><span class="v" id="radiusV"></span></label>
+
+    <h3>Chữ</h3>
+    <label>Font
+      <select id="font">
+        <option value='"Segoe UI", "Noto Sans", "Yu Gothic UI", sans-serif'>Segoe UI</option>
+        <option value='"Helvetica Neue", Arial, sans-serif'>Arial / Helvetica</option>
+        <option value='Bahnschrift, "DIN Alternate", sans-serif'>Bahnschrift (DIN)</option>
+        <option value='"Yu Gothic UI", "Yu Gothic", "Meiryo", sans-serif'>Yu Gothic</option>
+        <option value='Georgia, "Times New Roman", serif'>Georgia (serif)</option>
+        <option value='Consolas, "Courier New", monospace'>Consolas (mono)</option>
+      </select>
+    </label>
+    <label>Cỡ chữ <input type="range" id="fontSize" min="0.6" max="3" step="0.05" value="1.7"><span class="v" id="fontSizeV"></span></label>
+    <label>Chữ đậm tên máy <input type="checkbox" id="bold"></label>
+    <label>Tiền tố <input type="text" id="prefix" value="Shot on"></label>
+    <label>Hiện hãng máy <input type="checkbox" id="showMake" checked></label>
+    <label>Hiện ống kính <input type="checkbox" id="showLens"></label>
+    <label>Tiêu cự 35mm tương đương <input type="checkbox" id="eq35"></label>
+    <label>Định dạng ngày
+      <select id="dateFmt">
+        <option value="ja">2026年11月3日</option>
+        <option value="dmy">03/11/2026</option>
+        <option value="dmyhm">03/11/2026 08:24</option>
+        <option value="ymd">2026/11/03</option>
+        <option value="iso">2026-11-03 08:24</option>
+        <option value="en">Nov 3, 2026</option>
+        <option value="none">Ẩn ngày</option>
+      </select>
+    </label>
+
+    <h3>Sửa tay thông tin</h3>
+    <label>Áp dụng cho
+      <select id="ovScope">
+        <option value="all">Tất cả ảnh</option>
+        <option value="model">Ảnh cùng dòng máy</option>
+        <option value="one">Chỉ ảnh đang chọn</option>
+      </select>
+    </label>
+    <label>Máy <input type="text" id="ovCamera" placeholder="tự động"></label>
+    <label>Thông số <input type="text" id="ovParams" placeholder="tự động"></label>
+    <label>Ngày <input type="text" id="ovDate" placeholder="tự động"></label>
+    <div class="hint" id="ovHint">Để trống = lấy từ EXIF.</div>
+    <div class="meta" id="meta">Chưa có ảnh</div>
+
+    <h3>Xuất file</h3>
+    <label>Chất lượng JPEG <input type="range" id="quality" min="70" max="100" step="1" value="95"><span class="v" id="qualityV"></span></label>
+    <label>Giữ EXIF gốc trong file <input type="checkbox" id="keepExif" checked></label>
+    <label>Hậu tố tên file <input type="text" id="suffix" value="-frame"></label>
+    <div class="hint" id="outInfo"></div>
+  </aside>
+  <section id="center">
+    <div id="stage">
+      <canvas id="preview" hidden></canvas>
+      <div id="drop"><div class="dl"><svg xmlns="http://www.w3.org/2000/svg" viewBox="56 60 400 400">
+  <defs>
+    <linearGradient id="dcard" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#FBF7EE"/><stop offset="1" stop-color="#E9DCC2"/>
+    </linearGradient>
+    <linearGradient id="dsky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1B2026"/><stop offset="1" stop-color="#0E1013"/>
+    </linearGradient>
+    <linearGradient id="dgold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E2B866"/><stop offset="1" stop-color="#B98A3E"/>
+    </linearGradient>
+    <clipPath id="dphoto"><rect x="140" y="120" width="232" height="208" rx="20"/></clipPath>
+    <filter id="dsh" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+  <g transform="rotate(6 256 256)">
+    <!-- card -->
+    <rect x="108" y="88" width="296" height="352" rx="44" fill="url(#dcard)" filter="url(#dsh)"/>
+    <!-- photo -->
+    <g clip-path="url(#dphoto)">
+      <rect x="140" y="120" width="232" height="208" fill="url(#dsky)"/>
+      <circle cx="205" cy="200" r="34" fill="url(#dgold)"/>
+      <path d="M120 330 L215 228 L262 276 L300 238 L392 330 Z" fill="#2B3138"/>
+      <path d="M215 228 L240 255 L226 252 L215 262 L203 250 Z" fill="#E9DCC2" opacity="0.85"/>
+      <path d="M120 330 L190 290 L250 312 L320 282 L392 318 L392 340 L120 340 Z" fill="#151A1F"/>
+    </g>
+    <!-- exif lines -->
+    <rect x="168" y="358" width="176" height="14" rx="7" fill="#2A2D33"/>
+    <rect x="212" y="388" width="88" height="10" rx="5" fill="url(#dgold)"/>
+  </g>
+</svg></div>Kéo thả ảnh vào đây<br>hoặc bấm “+ Thêm ảnh”<div style="font-size:12px;color:#666">JPG có EXIF (máy ảnh / điện thoại)</div></div>
+    </div>
+    <div id="tbar">
+      <button class="sec" id="selAll">☑ Chọn tất cả</button>
+      <button class="sec" id="selNone">☐ Bỏ chọn</button>
+      <span id="selInfo"></span>
+      <span class="sp"></span>
+      <button class="sec" id="btnReset" title="Bỏ hết ảnh trong danh sách để thêm lại từ đầu">⟲ Reset danh sách ảnh</button>
+    </div>
+    <div id="thumbs"></div>
+  </section>
+</main>
+<script>
+"use strict";
+// ---------- server bridge ----------
+const TOKEN = location.hash.slice(1);
+const IS_MAC = /Mac/i.test(navigator.platform || navigator.userAgent);
+const SERVER = location.protocol.startsWith("http") && TOKEN;
+async function api(path, opts = {}) {
+  opts.headers = Object.assign({"X-Token": TOKEN}, opts.headers || {});
+  const r = await fetch(path, opts);
+  if (!r.ok) throw new Error(await r.text());
+  return r;
+}
+
+// ---------- in-app dialogs (work the same in every webview) ----------
+function uiDialog(msg, withCancel) {
+  return new Promise(res => {
+    $("modalMsg").textContent = msg; $("modalNo").style.display = withCancel ? "" : "none";
+    $("modal").classList.add("on"); $("modalYes").focus();
+    const done = v => { $("modal").classList.remove("on"); $("modalYes").onclick = $("modalNo").onclick = null; document.removeEventListener("keydown", key, true); res(v); };
+    const key = e => { if (e.key === "Escape") { e.preventDefault(); done(false); } if (e.key === "Enter") { e.preventDefault(); done(true); } };
+    document.addEventListener("keydown", key, true);
+    $("modalYes").onclick = () => done(true); $("modalNo").onclick = () => done(false);
+  });
+}
+const uiConfirm = msg => uiDialog(msg, true);
+const uiAlert = msg => uiDialog(msg, false);
+
+// ---------- EXIF parser ----------
+function parseExif(buf) {
+  const v = new DataView(buf);
+  const out = {};
+  if (v.byteLength < 4 || v.getUint16(0) !== 0xFFD8) return out;
+  let p = 2;
+  while (p + 4 <= v.byteLength) {
+    if (v.getUint8(p) !== 0xFF) break;
+    const m = v.getUint8(p + 1);
+    if (m === 0xD9 || m === 0xDA) break;
+    const len = v.getUint16(p + 2);
+    if (m === 0xE1 && v.getUint32(p + 4) === 0x45786966 && v.getUint16(p + 8) === 0) {
+      out._app1 = new Uint8Array(buf, p, len + 2);  // whole segment incl. marker
+      out._app1Off = p;
+      try { readTiff(v, p + 10, out); } catch (e) { console.warn(e); }
+      break;
+    }
+    p += 2 + len;
+  }
+  return out;
+}
+const TAGS = {0x010F:"Make",0x0110:"Model",0x0112:"Orientation",0x0132:"DateTime",0x8769:"ExifIFD",
+  0x829A:"ExposureTime",0x829D:"FNumber",0x8827:"ISO",0x9003:"DateTimeOriginal",0x920A:"FocalLength",
+  0xA405:"FocalLength35",0xA434:"LensModel",0xA433:"LensMake",0x9201:"ShutterSpeedValue",0x9202:"ApertureValue",0x9204:"ExposureBias"};
+function readTiff(v, t, out) {
+  const le = v.getUint16(t) === 0x4949;
+  const u16 = o => v.getUint16(t + o, le), u32 = o => v.getUint32(t + o, le), s32 = o => v.getInt32(t + o, le);
+  const SZ = {1:1,2:1,3:2,4:4,5:8,7:1,9:4,10:8};
+  function ifd(off) {
+    const n = u16(off);
+    for (let i = 0; i < n; i++) {
+      const e = off + 2 + i * 12, tag = u16(e), type = u16(e + 2), cnt = u32(e + 4);
+      const name = TAGS[tag]; if (!name) continue;
+      const size = (SZ[type] || 1) * cnt;
+      const vo = size > 4 ? u32(e + 8) : e + 8;
+      let val;
+      if (type === 2) { let s = ""; for (let k = 0; k < cnt; k++) { const c = v.getUint8(t + vo + k); if (!c) break; s += String.fromCharCode(c); } val = s.trim(); }
+      else if (type === 3) val = u16(vo);
+      else if (type === 4) val = u32(vo);
+      else if (type === 5) { const d = u32(vo + 4); val = d ? u32(vo) / d : 0; if (name==="ExposureTime") out._expNum=[u32(vo),d]; }
+      else if (type === 10) { const d = s32(vo + 4); val = d ? s32(vo) / d : 0; }
+      else continue;
+      if (name === "Orientation") out._orientPos = { abs: t + e + 8, le };
+      if (name === "ExifIFD") ifd(val); else out[name] = val;
+    }
+  }
+  ifd(u32(4));
+  // fix utf-8 strings
+  for (const k of ["Make","Model","LensModel","LensMake"]) if (out[k]) { try { out[k] = decodeURIComponent(escape(out[k])); } catch (e) {} }
+}
+
+// ---------- formatting ----------
+const $ = id => document.getElementById(id);
+const trimNum = (n, d = 1) => (+n.toFixed(d)).toString();
+function cameraName(ex, o) {
+  let make = (ex.Make || "").trim(), model = (ex.Model || "").trim();
+  if (!make && !model) return "";
+  if (!o.showMake) return model || make;
+  const mk = make.split(/[\s,]/)[0].toLowerCase();
+  if (model.toLowerCase().startsWith(mk)) return model;   // "Canon Canon EOS" -> "Canon EOS"
+  return (make + " " + model).trim();
+}
+function exposure(ex) {
+  let t = ex.ExposureTime;
+  if (!t && ex.ShutterSpeedValue != null) t = Math.pow(2, -ex.ShutterSpeedValue);
+  if (!t) return "";
+  if (t >= 1) return trimNum(t, 1) + "s";
+  return "1/" + Math.round(1 / t) + "s";
+}
+function params(ex, o) {
+  const a = [];
+  let f = o.eq35 && ex.FocalLength35 ? ex.FocalLength35 : ex.FocalLength;
+  if (f) a.push(trimNum(f, 1) + "mm");
+  let fn = ex.FNumber || (ex.ApertureValue != null ? Math.pow(2, ex.ApertureValue / 2) : 0);
+  if (fn) a.push("f/" + trimNum(fn, 1));
+  const e = exposure(ex); if (e) a.push(e);
+  if (ex.ISO) a.push("ISO" + ex.ISO);
+  return a.join("  ");
+}
+function fmtDate(ex, fmt) {
+  const s = ex.DateTimeOriginal || ex.DateTime;
+  if (!s || fmt === "none") return "";
+  const m = s.match(/(\d{4})[:\-\/](\d{2})[:\-\/](\d{2})[ T]?(\d{2})?:?(\d{2})?/);
+  if (!m) return s;
+  const [_, Y, M, D, h = "00", mi = "00"] = m;
+  const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  switch (fmt) {
+    case "ja": return `${Y}年${+M}月${+D}日`;
+    case "dmy": return `${D}/${M}/${Y}`;
+    case "dmyhm": return `${D}/${M}/${Y} ${h}:${mi}`;
+    case "ymd": return `${Y}/${M}/${D}`;
+    case "iso": return `${Y}-${M}-${D} ${h}:${mi}`;
+    case "en": return `${MON[+M - 1]} ${+D}, ${Y}`;
+  }
+  return s;
+}
+
+// ---------- state ----------
+const items = []; let cur = -1;
+const opts = {};
+function readOpts() {
+  opts.layout = document.querySelector("#layout .on").dataset.v;
+  opts.color = $("frameColor").value;
+  for (const k of ["border","bottom","fontSize","quality","shadow","radius"]) opts[k] = +$(k).value;
+  opts.aspect = +$("aspect").value;
+  opts.font = $("font").value; opts.bold = $("bold").checked;
+  opts.prefix = $("prefix").value; opts.showMake = $("showMake").checked; opts.showLens = $("showLens").checked;
+  opts.eq35 = $("eq35").checked; opts.dateFmt = $("dateFmt").value;
+  opts.keepExif = $("keepExif").checked; opts.suffix = $("suffix").value;
+  $("borderV").textContent = opts.border + "%"; $("bottomV").textContent = opts.bottom + "%";
+  $("fontSizeV").textContent = opts.fontSize; $("qualityV").textContent = opts.quality;
+  $("shadowV").textContent = opts.shadow; $("radiusV").textContent = opts.radius + "%";
+}
+// Manual overrides: per photo > per camera model > all photos. Empty field = use EXIF.
+let ovAll = {}, ovModel = {};
+const OV_FIELDS = ["camera", "params", "date"];
+function effOv(it) {
+  const m = ovModel[modelKey(it.exif)] || {}, o = {};
+  OV_FIELDS.forEach(f => o[f] = it.ov[f] || m[f] || ovAll[f] || "");
+  return o;
+}
+function ovTarget(create) {
+  const sc = $("ovScope").value, it = items[cur];
+  if (sc === "one") return it ? it.ov : null;
+  if (sc === "model") {
+    const k = it ? modelKey(it.exif) : ""; if (!k) return null;
+    if (!ovModel[k] && create) ovModel[k] = {};
+    return ovModel[k] || {};
+  }
+  return ovAll;
+}
+function showOv() {
+  const t = ovTarget(false) || {}, sc = $("ovScope").value, it = items[cur];
+  $("ovCamera").value = t.camera || ""; $("ovParams").value = t.params || ""; $("ovDate").value = t.date || "";
+  const k = it ? modelKey(it.exif) : "";
+  const dis = (sc === "one" && !it) || (sc === "model" && !k);
+  ["ovCamera", "ovParams", "ovDate"].forEach(id => $(id).disabled = dis);
+  $("ovHint").textContent = "Để trống = lấy từ EXIF. " + (sc === "all" ? "Đang áp cho tất cả ảnh (cả ảnh thêm sau)." :
+    sc === "model" ? (k ? `Đang áp cho mọi ảnh của: ${k} (được nhớ cho lần sau).` : "Ảnh này không có tên máy trong EXIF.") :
+    "Chỉ áp cho ảnh đang chọn — ưu tiên cao nhất.");
+}
+function texts(it) {
+  const ex = it.exif, ov = effOv(it);
+  let cam = ov.camera || cameraName(ex, opts);
+  let par = ov.params || params(ex, opts);
+  const lens = opts.showLens && ex.LensModel ? ex.LensModel : "";
+  const date = ov.date || fmtDate(ex, opts.dateFmt);
+  return { cam, par, lens, date };
+}
+
+// ---------- rendering ----------
+function luminance(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+}
+function render(it, canvas, maxLong) {
+  const img = it.bmp;
+  const iw0 = img.width, ih0 = img.height;
+  const sc = maxLong ? Math.min(1, maxLong / Math.max(iw0, ih0) / 1.2) : 1;
+  const iw = Math.round(iw0 * sc), ih = Math.round(ih0 * sc);
+  const S = Math.min(iw, ih);
+  const b = Math.round(S * opts.border / 100);
+  const T = texts(it);
+  const hasText = opts.layout !== "none";
+  let bot = hasText ? Math.round(S * opts.bottom / 100) : b;
+  if (hasText && bot < b) bot = b;
+  let W = iw + 2 * b, H = ih + b + bot;
+  let ox = b, oy = b;
+  if (opts.aspect) {
+    const r = opts.aspect;
+    if (W / H > r) { const nH = Math.round(W / r); oy += Math.round((nH - H) / 2); H = nH; }
+    else { const nW = Math.round(H * r); ox += Math.round((nW - W) / 2); W = nW; }
+  }
+  canvas.width = W; canvas.height = H;
+  const c = canvas.getContext("2d");
+  c.fillStyle = opts.color; c.fillRect(0, 0, W, H);
+  // photo
+  const rad = S * opts.radius / 100;
+  c.save();
+  if (opts.shadow) {
+    c.shadowColor = "rgba(0,0,0," + (0.08 + opts.shadow * 0.03) + ")";
+    c.shadowBlur = S * opts.shadow / 150; c.shadowOffsetY = S * opts.shadow / 600;
+    c.fillStyle = opts.color; roundRect(c, ox, oy, iw, ih, rad); c.fill();
+  }
+  c.restore();
+  c.save();
+  if (rad > 0) { roundRect(c, ox, oy, iw, ih, rad); c.clip(); }
+  c.imageSmoothingQuality = "high";
+  c.drawImage(img, ox, oy, iw, ih);
+  c.restore();
+  if (!hasText) return;
+  // text
+  const dark = luminance(opts.color) < 0.5;
+  const C1 = dark ? "#eeeeee" : "#222222", C2 = dark ? "#9a9a9a" : "#8a8a8a";
+  const fs = S * opts.fontSize / 100;
+  const areaTop = oy + ih, areaH = bot, cx = W / 2, maxW = W - 2 * Math.max(b, S * 0.04);
+  const F = (w, size) => `${w} ${size}px ${opts.font}`;
+  c.textBaseline = "middle";
+  if (opts.layout === "center" || opts.layout === "line") {
+    const camStr = T.cam + (T.lens ? "  ·  " + T.lens : "");
+    let segs = [];
+    if (opts.prefix && camStr) segs.push([opts.prefix + " ", C2, "400"]);
+    if (camStr) segs.push([camStr, C1, opts.bold ? "700" : "400"]);
+    if (camStr && T.par) segs.push(["  |  ", C2, "300"]);
+    if (T.par) segs.push([T.par, C1, "400"]);
+    if (opts.layout === "line" && T.date) segs.push([(segs.length ? "  |  " : ""), C2, "300"], [T.date, C2, "400"]);
+    let size = fs;
+    const measure = () => segs.reduce((s, g) => { c.font = F(g[2], size); return s + c.measureText(g[0]).width; }, 0);
+    let w = measure(); if (w > maxW) { size *= maxW / w; w = measure(); }
+    const twoLines = opts.layout === "center" && T.date;
+    const ds = size * 0.85, gap = size * 0.55;
+    const blockH = twoLines ? size + gap + ds : size;
+    let y = areaTop + (areaH - blockH) / 2 + size / 2;
+    let x = cx - w / 2;
+    c.textAlign = "left";
+    for (const g of segs) { c.font = F(g[2], size); c.fillStyle = g[1]; c.fillText(g[0], x, y); x += c.measureText(g[0]).width; }
+    if (twoLines) { c.textAlign = "center"; c.font = F("400", ds); c.fillStyle = C2; c.fillText(T.date, cx, y + size / 2 + gap + ds / 2); }
+  } else if (opts.layout === "split") {
+    const L = W - 2 * ox > 0 ? ox : b;
+    const left = L, right = W - L;
+    const big = fs * 1.05, small = fs * 0.8, gap = fs * 0.5;
+    const lineTop = (h2) => areaTop + (areaH - (big + gap + h2)) / 2;
+    const camL1 = T.cam, camL2 = T.lens;
+    const y1 = lineTop(small) + big / 2, y2 = y1 + big / 2 + gap + small / 2;
+    // left
+    c.textAlign = "left";
+    c.font = F("700", big); c.fillStyle = C1; c.fillText(camL1, left, (camL2 ? y1 : areaTop + areaH / 2));
+    if (camL2) { c.font = F("400", small); c.fillStyle = C2; c.fillText(camL2, left, y2); }
+    // right
+    c.textAlign = "right";
+    c.font = F("600", big); c.fillStyle = C1;
+    const pw = c.measureText(T.par).width;
+    c.fillText(T.par, right, T.date ? y1 : areaTop + areaH / 2);
+    if (T.date) { c.font = F("400", small); c.fillStyle = C2; c.fillText(T.date, right, y2); }
+    // divider
+    const dx = right - pw - big * 0.9;
+    c.fillStyle = dark ? "#555" : "#d0d0d0";
+    const dh = T.date ? big + gap + small : big;
+    c.fillRect(dx, areaTop + (areaH - dh) / 2, Math.max(1, S / 900), dh);
+  }
+}
+function roundRect(c, x, y, w, h, r) {
+  c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+}
+
+// ---------- UI ----------
+const pv = $("preview");
+let raf = 0;
+function refresh() {
+  readOpts();
+  cancelAnimationFrame(raf);
+  raf = requestAnimationFrame(() => {
+    if (cur < 0) { pv.hidden = true; $("drop").style.display = "flex"; return; }
+    pv.hidden = false; $("drop").style.display = "none";
+    const st = $("stage");
+    render(items[cur], pv, Math.max(st.clientWidth, st.clientHeight) * devicePixelRatio);
+  });
+  $("btnOne").disabled = cur < 0; $("btnAll").disabled = !items.length;
+  updateSelUI();
+}
+function showMeta() {
+  if (cur < 0) { $("meta").textContent = "Chưa có ảnh"; return; }
+  const it = items[cur], ex = it.exif;
+  showOv();
+  const rows = [["File", it.name], ["Kích thước", it.bmp.width + "×" + it.bmp.height], ["Hãng", ex.Make], ["Máy", ex.Model],
+    ["Ống kính", ex.LensModel], ["Tiêu cự", ex.FocalLength && trimNum(ex.FocalLength) + "mm" + (ex.FocalLength35 ? " (" + ex.FocalLength35 + "mm eq)" : "")],
+    ["Khẩu", ex.FNumber && "f/" + trimNum(ex.FNumber)], ["Tốc", exposure(ex)], ["ISO", ex.ISO], ["Ngày chụp", ex.DateTimeOriginal || ex.DateTime]];
+  $("meta").innerHTML = rows.filter(r => r[1]).map(r => `<b>${r[0]}:</b> ${String(r[1]).replace(/</g, "&lt;")}`).join("<br>")
+    + (presetFor(it) ? `<br><b>Preset gán:</b> ${presetFor(it).name.replace(/</g, "&lt;")}` : "")
+    + (ex.Make || ex.Model ? "" : "<br><i>Ảnh không có EXIF — hãy nhập tay ở trên.</i>");
+}
+function select(i) {
+  cur = i;
+  if (i >= 0) autoApply(items[i]);
+  [...$("thumbs").children].forEach((el, k) => el.classList.toggle("sel", k === i));
+  showMeta(); updatePresetInfo(); refresh();
+}
+let anchor = -1;
+function updateSelUI() {
+  const n = items.filter(it => it.checked).length;
+  $("btnSel").textContent = `Xuất đã chọn (${n})`;
+  $("btnSel").disabled = !n;
+  $("selInfo").textContent = n ? `Đã chọn ${n}/${items.length} ảnh` : `Tick ô vuông trên ảnh, hoặc ${IS_MAC ? "⌘" : "Ctrl"}+click / Shift+click để chọn nhiều ảnh`;
+  $("btnReset").disabled = $("selAll").disabled = $("selNone").disabled = !items.length;
+}
+function drawThumbs() {
+  const th = $("thumbs"); th.innerHTML = "";
+  items.forEach((it, i) => {
+    const d = document.createElement("div"); d.className = "t" + (i === cur ? " sel" : "") + (it.checked ? " chk" : "");
+    d.innerHTML = `<img src="${it.thumb}"><div class="x" title="Bỏ">×</div><div class="ck" title="Chọn để xuất">${it.checked ? "✓" : ""}</div>${it.done ? '<div class="ok">✓</div>' : ""}${$("autoPreset").checked && presetFor(it) ? `<div class="pn" title="Preset tự áp">${presetFor(it).name.replace(/</g, "&lt;")}</div>` : ""}`;
+    d.onclick = e => {
+      if (e.target.classList.contains("x")) {
+        items.splice(i, 1);
+        if (cur >= items.length) cur = items.length - 1;
+        drawThumbs(); select(cur); return;
+      }
+      if (e.target.classList.contains("ck") || e.ctrlKey || e.metaKey) { it.checked = !it.checked; anchor = i; drawThumbs(); updateSelUI(); return; }
+      if (e.shiftKey && anchor >= 0) {
+        const [a, b] = [Math.min(anchor, i), Math.max(anchor, i)];
+        for (let k = a; k <= b; k++) items[k].checked = true;
+        drawThumbs(); updateSelUI(); return;
+      }
+      anchor = i;
+      select(i);
+    };
+    th.appendChild(d);
+  });
+}
+async function addFiles(files) {
+  const list = [...files].filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|webp)$/i.test(f.name));
+  let n = 0;
+  for (const f of list) {
+    $("status").textContent = `Đang đọc ${++n}/${list.length}…`;
+    try {
+      const buf = await f.arrayBuffer();
+      const exif = parseExif(buf);
+      const bmp = await createImageBitmap(new Blob([buf], { type: f.type || "image/jpeg" }), { imageOrientation: "from-image" });
+      const tc = document.createElement("canvas"); const ts = 150 / bmp.height;
+      tc.width = Math.round(bmp.width * ts); tc.height = 150;
+      tc.getContext("2d").drawImage(bmp, 0, 0, tc.width, tc.height);
+      items.push({ name: f.name, buf, exif, bmp, thumb: tc.toDataURL("image/jpeg", 0.7), ov: {}, done: false });
+    } catch (e) { console.error(e); uiAlert("Không đọc được: " + f.name); }
+  }
+  $("status").textContent = items.length ? `${items.length} ảnh` : "";
+  drawThumbs();
+  if (cur < 0 && items.length) select(0); else refresh();
+}
+
+// JPEG + EXIF re-insert
+function withExif(jpegBuf, it) {
+  const ex = it.exif;
+  if (!opts.keepExif || !ex._app1) return jpegBuf;
+  const app1 = new Uint8Array(ex._app1);  // copy
+  if (ex._orientPos) {  // set Orientation = 1 since pixels are already upright
+    const dv = new DataView(app1.buffer);
+    dv.setUint16(ex._orientPos.abs - ex._app1Off, 1, ex._orientPos.le);
+  }
+  const src = new Uint8Array(jpegBuf);
+  const out = new Uint8Array(src.length + app1.length);
+  out.set(src.subarray(0, 2), 0); out.set(app1, 2); out.set(src.subarray(2), 2 + app1.length);
+  return out.buffer;
+}
+async function exportItem(it, dir) {
+  const cv = document.createElement("canvas");
+  render(it, cv, 0);
+  const blob = await new Promise(r => cv.toBlob(r, "image/jpeg", opts.quality / 100));
+  cv.width = cv.height = 0;
+  const data = withExif(await blob.arrayBuffer(), it);
+  const name = it.name.replace(/\.[^.]+$/, "") + (opts.suffix || "") + ".jpg";
+  if (SERVER) {
+    await api("/api/save?name=" + encodeURIComponent(name) + (dir ? "&dir=" + encodeURIComponent(dir) : ""), { method: "POST", body: data });
+  } else {
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([data], { type: "image/jpeg" }));
+    a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+  it.done = true;
+}
+async function exportList(list, dir) {
+  readOpts();
+  $("btnOne").disabled = $("btnAll").disabled = $("btnSel").disabled = true;
+  const base = getSettings(), auto = $("autoPreset").checked;
+  let n = 0, err = 0;
+  if (dir) lastDir = dir;
+  for (const it of list) {
+    $("status").textContent = `Đang xuất ${++n}/${list.length}…`;
+    const p = auto ? presetFor(it) : null;
+    applySettings(Object.assign({}, base, p ? p.settings : {}));
+    try { await exportItem(it, dir); } catch (e) { err++; console.error(e); }
+  }
+  applySettings(base);
+  $("status").textContent = (err ? `Xong, lỗi ${err} ảnh` : `✓ Đã xuất ${list.length} ảnh`) + (dir ? ` → output\\${dir}` : " → output");
+  if (dir && !err) $("btnOpen").textContent = "📂 Mở " + dir;
+  drawThumbs(); refresh();
+}
+
+// events
+$("btnAdd").onclick = () => $("file").click();
+$("file").onchange = e => { addFiles(e.target.files); e.target.value = ""; };
+$("btnOne").onclick = () => cur >= 0 && exportList([items[cur]]);
+let lastDir = "";
+function batchFolder() {
+  const d = new Date(), z = n => String(n).padStart(2, "0");
+  return `${z(d.getFullYear() % 100)}${z(d.getMonth() + 1)}${z(d.getDate())}_exif_styled_photos`;
+}
+$("btnAll").onclick = () => exportList(items, batchFolder());
+$("btnSel").onclick = () => { const l = items.filter(it => it.checked); if (l.length) exportList(l, batchFolder()); };
+$("selAll").onclick = () => { items.forEach(it => it.checked = true); drawThumbs(); updateSelUI(); };
+$("selNone").onclick = () => { items.forEach(it => it.checked = false); drawThumbs(); updateSelUI(); };
+$("btnReset").onclick = async () => {
+  if (!items.length || !(await uiConfirm(`Bỏ toàn bộ ${items.length} ảnh khỏi danh sách để thêm lại từ đầu?\n(Ảnh gốc và ảnh đã xuất không bị xóa)`))) return;
+  items.forEach(it => { try { it.bmp.close(); } catch (e) {} });
+  items.length = 0; cur = -1; anchor = -1;
+  drawThumbs(); showMeta(); showOv(); refresh();
+  $("status").textContent = "Đã reset danh sách ảnh";
+};
+$("btnOpen").onclick = () => SERVER ? api("/api/open" + (lastDir ? "?dir=" + encodeURIComponent(lastDir) : "")) : uiAlert("Chế độ trình duyệt: ảnh được tải về thư mục Downloads.");
+document.querySelectorAll(".seg").forEach(seg => seg.addEventListener("click", e => {
+  const bt = e.target.closest("button"); if (!bt) return;
+  seg.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === bt));
+  if (seg.id === "colorPreset") $("frameColor").value = bt.dataset.v;
+  refresh(); save();
+}));
+$("frameColor").oninput = () => { document.querySelectorAll("#colorPreset button").forEach(x => x.classList.toggle("on", x.dataset.v === $("frameColor").value)); };
+document.querySelectorAll("#side input, #side select").forEach(el => {
+  if (el.id.startsWith("ov")) {
+    if (el.id === "ovScope") { el.addEventListener("change", () => { showOv(); save(); }); return; }
+    el.addEventListener("input", () => {
+      const t = ovTarget(true); if (!t) return;
+      const f = el.id.slice(2).toLowerCase(), v = el.value.trim();
+      if (v) t[f] = v; else delete t[f];
+      refresh(); save();
+    });
+  } else el.addEventListener("input", () => { refresh(); save(); });
+});
+window.addEventListener("resize", refresh);
+let dragN = 0;
+addEventListener("dragenter", e => { e.preventDefault(); dragN++; document.body.classList.add("drag"); });
+addEventListener("dragleave", () => { if (--dragN <= 0) { dragN = 0; document.body.classList.remove("drag"); } });
+addEventListener("dragover", e => e.preventDefault());
+addEventListener("drop", e => { e.preventDefault(); dragN = 0; document.body.classList.remove("drag"); addFiles(e.dataTransfer.files); });
+addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT" || !items.length) return;
+  if (e.key === "ArrowRight") select(Math.min(items.length - 1, cur + 1));
+  if (e.key === "ArrowLeft") select(Math.max(0, cur - 1));
+});
+
+// ---------- settings ----------
+const SAVE_IDS = ["frameColor","border","bottom","aspect","shadow","radius","font","fontSize","bold","prefix","showMake","showLens","eq35","dateFmt","quality","keepExif","suffix"];
+function getSettings() {
+  const s = { layout: document.querySelector("#layout .on").dataset.v };
+  SAVE_IDS.forEach(id => s[id] = $(id).type === "checkbox" ? $(id).checked : $(id).value);
+  return s;
+}
+function applySettings(s) {
+  if (!s) return;
+  SAVE_IDS.forEach(id => { if (s[id] == null) return; if ($(id).type === "checkbox") $(id).checked = s[id]; else $(id).value = s[id]; });
+  if (s.layout) document.querySelectorAll("#layout button").forEach(x => x.classList.toggle("on", x.dataset.v === s.layout));
+  document.querySelectorAll("#colorPreset button").forEach(x => x.classList.toggle("on", x.dataset.v === $("frameColor").value));
+  readOpts();
+}
+function save() {
+  try { localStorage.setItem("exifframe", JSON.stringify({ s: getSettings(), preset: $("presetSel").value, auto: $("autoPreset").checked, scope: $("ovScope").value, ovAll, ovModel })); } catch (e) {}
+}
+
+// ---------- presets ----------
+let presets = [];
+const DEFAULT_PRESETS = [
+  { name: "Trắng – Giữa (giống Exif Styler)", models: [], settings: { layout: "center", frameColor: "#ffffff", border: "3.7", bottom: "14", aspect: "0", shadow: "0", radius: "0", fontSize: "1.7", bold: false, prefix: "Shot on", showMake: true, showLens: false, dateFmt: "ja" } },
+  { name: "Đen – Hai bên", models: [], settings: { layout: "split", frameColor: "#000000", border: "3", bottom: "12", aspect: "0", shadow: "0", radius: "0", fontSize: "1.6", bold: true, showMake: false, showLens: true, dateFmt: "dmyhm" } },
+  { name: "Instagram 4:5 – bóng đổ", models: [], settings: { layout: "line", frameColor: "#ffffff", border: "6", bottom: "10", aspect: "0.8", shadow: "4", radius: "1", fontSize: "1.4", bold: false, prefix: "", showMake: false, dateFmt: "dmy" } },
+];
+const modelKey = ex => [(ex.Make || "").trim(), (ex.Model || "").trim()].filter(Boolean).join(" ").replace(/\s+/g, " ");
+const presetFor = it => { const k = modelKey(it.exif); return k ? presets.find(p => (p.models || []).includes(k)) : null; };
+async function loadPresets() {
+  try {
+    if (SERVER) presets = await (await api("/api/presets")).json();
+    else presets = JSON.parse(localStorage.getItem("exifframe_presets") || "null");
+  } catch (e) { presets = null; }
+  if (!Array.isArray(presets) || !presets.length && !localStorage.getItem("exifframe_seeded")) {
+    presets = JSON.parse(JSON.stringify(DEFAULT_PRESETS));
+    try { localStorage.setItem("exifframe_seeded", "1"); } catch (e) {}
+    await storePresets();
+  }
+}
+async function storePresets() {
+  const body = JSON.stringify(presets, null, 2);
+  try {
+    if (SERVER) await api("/api/presets", { method: "POST", body });
+    else localStorage.setItem("exifframe_presets", body);
+  } catch (e) { uiAlert("Không lưu được preset: " + e.message); }
+}
+function drawPresets(sel) {
+  const ps = $("presetSel");
+  ps.innerHTML = `<option value="">— Tùy chỉnh (không dùng preset) —</option>` +
+    presets.map((p, i) => `<option value="${i}">${p.name.replace(/</g, "&lt;")}${p.models && p.models.length ? "  🔗" + p.models.length : ""}</option>`).join("");
+  ps.value = sel != null && presets[sel] ? String(sel) : "";
+  updatePresetInfo();
+}
+function updatePresetInfo() {
+  const i = $("presetSel").value, p = presets[i];
+  $("pSave").disabled = $("pDel").disabled = !p;
+  const it = items[cur], key = it ? modelKey(it.exif) : "";
+  $("pBind").disabled = !p || !key;
+  const bound = p && key && p.models.includes(key);
+  $("pBind").textContent = !key ? "🔗 Ảnh không có tên máy để gán" : bound ? `✂ Bỏ gán: ${key}` : `🔗 Gán cho máy: ${key}`;
+  $("pInfo").innerHTML = p && p.models.length ? "Áp tự động cho: " + p.models.map(m => `<span class="tag">${m.replace(/</g, "&lt;")}</span>`).join("") : (p ? "Preset này chưa gán máy nào." : "");
+}
+$("presetSel").onchange = () => {
+  const p = presets[$("presetSel").value];
+  if (p) { applySettings(p.settings); refresh(); }
+  updatePresetInfo(); save();
+};
+$("pNew").onclick = async () => {
+  const name = $("pName").value.trim() || (items[cur] && modelKey(items[cur].exif)) || "Preset " + (presets.length + 1);
+  const ex = presets.findIndex(p => p.name === name);
+  if (ex >= 0 && !(await uiConfirm(`Đã có preset "${name}". Ghi đè?`))) return;
+  const p = { name, models: ex >= 0 ? presets[ex].models : [], settings: getSettings() };
+  let idx = ex >= 0 ? ex : presets.push(p) - 1; presets[idx] = p;
+  await storePresets(); $("pName").value = ""; drawPresets(idx); save();
+  $("status").textContent = `✓ Đã lưu preset "${name}"`;
+};
+$("pSave").onclick = async () => {
+  const i = $("presetSel").value, p = presets[i]; if (!p) return;
+  p.settings = getSettings(); await storePresets(); drawPresets(i);
+  $("status").textContent = `✓ Đã cập nhật preset "${p.name}"`;
+};
+$("pDel").onclick = async () => {
+  const i = $("presetSel").value, p = presets[i]; if (!p || !(await uiConfirm(`Xóa preset "${p.name}"?`))) return;
+  presets.splice(i, 1); await storePresets(); drawPresets(); drawThumbs(); save();
+};
+$("pBind").onclick = async () => {
+  const i = $("presetSel").value, p = presets[i], it = items[cur]; if (!p || !it) return;
+  const key = modelKey(it.exif); if (!key) return;
+  if (p.models.includes(key)) p.models = p.models.filter(m => m !== key);
+  else { presets.forEach(q => q.models = (q.models || []).filter(m => m !== key)); p.models.push(key); }
+  await storePresets(); drawPresets(i); drawThumbs();
+};
+$("pExport").onclick = async () => {
+  const body = JSON.stringify(presets, null, 2);
+  if (SERVER) {
+    try { const j = await (await api("/api/presets/export", { method: "POST", body })).json(); $("status").textContent = "✓ Đã xuất preset: " + j.path; }
+    catch (e) { uiAlert("Lỗi: " + e.message); }
+  } else {
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([body], { type: "application/json" }));
+    a.download = "ExifFrame_presets.json"; a.click();
+  }
+};
+$("pImport").onclick = () => $("pImportFile").click();
+$("pImportFile").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  let arr;
+  try { arr = JSON.parse(await f.text()); if (!Array.isArray(arr)) throw 0; } catch (_) { uiAlert("File không đúng định dạng preset."); return; }
+  let added = 0, replaced = 0;
+  for (const p of arr) {
+    if (!p || typeof p.name !== "string" || typeof p.settings !== "object") continue;
+    p.models = Array.isArray(p.models) ? p.models : [];
+    p.models.forEach(m => presets.forEach(q => q.models = q.models.filter(x => x !== m)));  // a model belongs to one preset
+    const i = presets.findIndex(q => q.name === p.name);
+    if (i >= 0) { presets[i] = p; replaced++; } else { presets.push(p); added++; }
+  }
+  await storePresets(); drawPresets(); drawThumbs(); if (cur >= 0) select(cur);
+  $("status").textContent = `✓ Đã nhập preset: ${added} mới, ${replaced} ghi đè`;
+};
+$("autoPreset").onchange = () => { save(); drawThumbs(); if (cur >= 0) select(cur); };
+function autoApply(it) {
+  if (!$("autoPreset").checked || !it) return;
+  const p = presetFor(it); if (!p) return;
+  applySettings(p.settings);
+  $("presetSel").value = String(presets.indexOf(p)); updatePresetInfo();
+}
+
+(async function init() {
+  let st = null;
+  try { st = JSON.parse(localStorage.getItem("exifframe") || "null"); } catch (e) {}
+  if (st && st.s) {
+    applySettings(st.s); $("autoPreset").checked = st.auto !== false;
+    if (st.scope) $("ovScope").value = st.scope;
+    ovAll = st.ovAll || {}; ovModel = st.ovModel || {};
+  }
+  else if (st) applySettings(st);  // old format
+  showOv();
+  await loadPresets();
+  drawPresets(st && st.preset !== "" ? st.preset : null);
+  refresh();
+})();
+if (SERVER) api("/api/info").then(r => r.json()).then(j => { $("outInfo").textContent = "Lưu vào: " + j.outDir; $("pPath").textContent = "Preset dùng chung mọi phiên bản, lưu tại: " + j.presetFile; }).catch(() => {});
+else $("outInfo").textContent = "Chế độ trình duyệt: ảnh sẽ được tải về.";
+refresh();
+setTimeout(() => { $("splash").classList.add("hide"); setTimeout(() => $("splash").remove(), 600); }, 1100);
+</script>
+</body>
+</html>

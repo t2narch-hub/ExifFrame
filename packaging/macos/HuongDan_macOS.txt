@@ -1,0 +1,30 @@
+EXIFFRAME cho macOS - Thêm khung viền + thông tin EXIF cho ảnh
+==============================================================
+Chạy trên macOS 11 (Big Sur) trở lên, cả Mac chip Apple (M1/M2/M3/M4) lẫn Mac Intel.
+
+CÀI ĐẶT
+1. Giải nén, kéo ExifFrame.app vào thư mục Applications (hoặc để đâu cũng được).
+2. Mở ExifFrame.app lần đầu: macOS sẽ chặn vì app chưa được Apple công chứng (notarize).
+   Cách mở:
+   - macOS 15 Sequoia trở lên: bấm "Done" ở cảnh báo -> mở System Settings ->
+     Privacy & Security -> kéo xuống, bấm "Open Anyway" cạnh dòng ExifFrame ->
+     nhập mật khẩu -> "Open Anyway" lần nữa.
+   - macOS 14 trở xuống: chuột phải (Control+click) ExifFrame.app -> Open -> Open.
+   - Hoặc dùng Terminal (mọi phiên bản), gõ:
+         xattr -cr /Applications/ExifFrame.app
+     rồi mở app bình thường.
+   Chỉ cần làm 1 lần.
+
+SỬ DỤNG
+- Giống bản Windows: kéo thả ảnh vào cửa sổ hoặc bấm "+ Thêm ảnh".
+- Ảnh xuất lưu tại:  ~/Pictures/ExifFrame   (Xuất tất cả / đã chọn -> thư mục yymmdd_exif_styled_photos)
+- Chọn nhiều ảnh: tick ô vuông, ⌘+click, Shift+click.
+- Preset lưu tại:   ~/Library/Application Support/ExifFrame/presets.json
+  Muốn dùng preset từ máy Windows: bên Windows bấm "Xuất file preset",
+  chép file .json sang Mac, rồi bấm "Nhập file preset".
+- Thoát: ⌘Q hoặc đóng cửa sổ.
+
+NẾU APP KHÔNG HIỆN CỬA SỔ
+- Mở lại lần nữa: app tự chuyển sang mở giao diện bằng trình duyệt (Safari/Chrome).
+  Khi đó thoát app bằng: chuột phải icon ExifFrame trên Dock -> Quit
+  (hoặc Activity Monitor -> ExifFrame -> Quit).
