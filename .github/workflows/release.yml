@@ -1,9 +1,13 @@
 name: Build & Release
 
-# Push a tag like v11.0  -> builds Windows + macOS zips and publishes a GitHub Release.
-# Run manually (Actions tab -> Run workflow) -> builds the zips as downloadable artifacts only.
+# The app version lives in main.go:  var version = "v1.01"
+# - Push to main with a version that has no release yet -> builds Windows + macOS zips,
+#   creates tag + GitHub Release. Installed apps then update themselves.
+# - Push a tag like v1.02 -> same, for that tag.
+# - Run manually (Actions tab -> Run workflow) -> builds the zips as downloadable artifacts only.
 on:
   push:
+    branches: [main]
     tags: ["v*"]
   workflow_dispatch:
 
@@ -16,38 +20,55 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Determine version
+        id: ver
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            TAG="$GITHUB_REF_NAME"
+          else
+            TAG=$(grep -oE '^var version = "v[0-9]+\.[0-9]+"' main.go | grep -oE 'v[0-9]+\.[0-9]+')
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+          PUBLISH=false
+          if [[ "$GITHUB_EVENT_NAME" == push && -n "$TAG" ]] && ! gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            PUBLISH=true
+          fi
+          echo "publish=$PUBLISH" >> "$GITHUB_OUTPUT"
+          echo "version $TAG, publish=$PUBLISH"
+
       - uses: actions/setup-go@v5
+        if: steps.ver.outputs.publish == 'true' || github.event_name == 'workflow_dispatch'
         with:
           go-version-file: go.mod
 
       - name: Install rcodesign (ad-hoc signing of the .app)
+        if: steps.ver.outputs.publish == 'true' || github.event_name == 'workflow_dispatch'
         continue-on-error: true
         run: |
           V=0.29.0
           curl -fsSL "https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign%2F${V}/apple-codesign-${V}-x86_64-unknown-linux-musl.tar.gz" | tar xz
           sudo install "apple-codesign-${V}-x86_64-unknown-linux-musl/rcodesign" /usr/local/bin/
 
-      - name: Determine version
-        id: ver
-        run: |
-          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
-            echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
-          else
-            echo "version=dev-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
-          fi
-
       - name: Build
+        if: steps.ver.outputs.publish == 'true' || github.event_name == 'workflow_dispatch'
         run: bash scripts/build.sh "${{ steps.ver.outputs.version }}"
 
       - uses: actions/upload-artifact@v4
+        if: steps.ver.outputs.publish == 'true' || github.event_name == 'workflow_dispatch'
         with:
           name: ExifFrame_v${{ steps.ver.outputs.version }}
           path: dist/*.zip
 
       - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: steps.ver.outputs.publish == 'true'
         uses: softprops/action-gh-release@v2
         with:
-          name: ExifFrame ${{ github.ref_name }}
+          tag_name: ${{ steps.ver.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: ExifFrame ${{ steps.ver.outputs.tag }}
           files: dist/*.zip
           generate_release_notes: true
+          make_latest: true

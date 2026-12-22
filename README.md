@@ -51,7 +51,7 @@ Cần Go 1.24+, python3, zip (tùy chọn: [`rcodesign`](https://github.com/indy
 scripts/build.sh 1.01     # -> dist/ExifFrame_v1.01_Windows.zip, dist/ExifFrame_v1.01_macOS.zip
 ```
 
-Toàn bộ build chạy được trên Linux (không cần cgo / Xcode). Đẩy một tag `v*` (vd. `v1.02`) lên GitHub thì workflow `Release` tự build và đăng bản phát hành; số phiên bản trong app lấy từ tag này. Các app đã cài sẽ tự nhận bản mới.
+Toàn bộ build chạy được trên Linux (không cần cgo / Xcode). Phát hành bản mới: đổi `var version = "v1.02"` trong `main.go` rồi push lên `main` — workflow `Release` tự build, tạo tag + bản phát hành, và các app đã cài sẽ tự cập nhật.
 
 ### Cấu trúc
 
