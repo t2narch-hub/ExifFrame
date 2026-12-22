@@ -25,6 +25,8 @@
 - Chọn nhiều ảnh để xuất (tick, Ctrl/⌘+click, Shift+click), xuất tất cả, reset danh sách
 - Xuất hàng loạt vào thư mục `yymmdd_exif_styled_photos`, giữ nguyên EXIF gốc
 - Ảnh được xử lý hoàn toàn trên máy, không gửi lên mạng
+- **Giao diện tiếng Anh / tiếng Việt**: nút `EN | VI` trên thanh trên cùng (mặc định tiếng Anh)
+- **Tự cập nhật**: khi mở app và có mạng, ExifFrame tự kiểm tra bản mới trên GitHub Releases, tải về, thay bản cũ tại chỗ và mở lại. Bấm vào số phiên bản cạnh logo để kiểm tra thủ công
 
 ## Cài đặt
 
@@ -46,10 +48,10 @@ App chưa được Apple notarize nên lần đầu mở: *System Settings → P
 Cần Go 1.24+, python3, zip (tùy chọn: [`rcodesign`](https://github.com/indygreg/apple-platform-rs) để ký ad-hoc app macOS).
 
 ```bash
-scripts/build.sh 10.0     # -> dist/ExifFrame_v10.0_Windows.zip, dist/ExifFrame_v10.0_macOS.zip
+scripts/build.sh 1.01     # -> dist/ExifFrame_v1.01_Windows.zip, dist/ExifFrame_v1.01_macOS.zip
 ```
 
-Toàn bộ build chạy được trên Linux (không cần cgo / Xcode). Đẩy một tag `v*` lên GitHub thì workflow `Release` tự build và đăng bản phát hành.
+Toàn bộ build chạy được trên Linux (không cần cgo / Xcode). Đẩy một tag `v*` (vd. `v1.02`) lên GitHub thì workflow `Release` tự build và đăng bản phát hành; số phiên bản trong app lấy từ tag này. Các app đã cài sẽ tự nhận bản mới.
 
 ### Cấu trúc
 
@@ -57,6 +59,7 @@ Toàn bộ build chạy được trên Linux (không cần cgo / Xcode). Đẩy 
 |---|---|
 | `index.html` | Giao diện + toàn bộ xử lý ảnh (đọc EXIF, vẽ khung, ghi JPEG) |
 | `main.go` | Server cục bộ `127.0.0.1`, lưu ảnh / preset |
+| `update.go` | Tự cập nhật từ GitHub Releases (kiểm tra, tải, thay app, mở lại) |
 | `ui_windows.go` | Cửa sổ native bằng WebView2 |
 | `ui_darwin.go` | Cửa sổ native NSWindow + WKWebView (qua purego) |
 | `rsrc_windows_amd64.syso` | Icon + thông tin phiên bản cho exe |

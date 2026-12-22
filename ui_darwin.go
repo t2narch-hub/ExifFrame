@@ -144,23 +144,23 @@ func buildMenu(app objc.ID) {
 		top.Send(sel("setSubmenu:"), m)
 	}
 	add("ExifFrame", [][3]string{
-		{"Ẩn ExifFrame", "hide:", "h"},
+		{"Hide ExifFrame", "hide:", "h"},
 		{"-", "", ""},
-		{"Thoát ExifFrame", "terminate:", "q"},
+		{"Quit ExifFrame", "terminate:", "q"},
 	})
-	add("Sửa", [][3]string{
-		{"Hoàn tác", "undo:", "z"},
-		{"Làm lại", "redo:", "Z"},
+	add("Edit", [][3]string{
+		{"Undo", "undo:", "z"},
+		{"Redo", "redo:", "Z"},
 		{"-", "", ""},
-		{"Cắt", "cut:", "x"},
-		{"Sao chép", "copy:", "c"},
-		{"Dán", "paste:", "v"},
-		{"Chọn tất cả", "selectAll:", "a"},
+		{"Cut", "cut:", "x"},
+		{"Copy", "copy:", "c"},
+		{"Paste", "paste:", "v"},
+		{"Select All", "selectAll:", "a"},
 	})
-	add("Cửa sổ", [][3]string{
-		{"Thu nhỏ", "performMiniaturize:", "m"},
-		{"Phóng to", "performZoom:", ""},
-		{"Đóng", "performClose:", "w"},
+	add("Window", [][3]string{
+		{"Minimize", "performMiniaturize:", "m"},
+		{"Zoom", "performZoom:", ""},
+		{"Close", "performClose:", "w"},
 	})
 	app.Send(sel("setMainMenu:"), bar)
 }

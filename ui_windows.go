@@ -6,27 +6,36 @@ import (
 	"os"
 	"path/filepath"
 	"syscall"
+	"time"
 	"unsafe"
 
 	webview2 "github.com/jchv/go-webview2"
 )
 
 func runUI(url, base string) bool {
-	w := webview2.NewWithOptions(webview2.WebViewOptions{
+	opts := webview2.WebViewOptions{
 		Debug:     false,
 		AutoFocus: true,
 		DataPath:  webviewDataDir(base),
 		WindowOptions: webview2.WindowOptions{
-			Title:  "ExifFrame - Khung ảnh & thông tin EXIF",
+			Title:  "ExifFrame",
 			Width:  1400,
 			Height: 900,
 			IconId: 1,
 			Center: true,
 		},
-	})
+	}
+	w := webview2.NewWithOptions(opts)
+	// right after a self-update the previous window may still be releasing the WebView2 profile
+	for i := 0; w == nil && hasArg("--updated") && i < 8; i++ {
+		time.Sleep(time.Second)
+		w = webview2.NewWithOptions(opts)
+	}
 	if w == nil {
-		msg := "Không khởi động được cửa sổ ExifFrame.\n\n" +
-			"Máy bạn cần Microsoft Edge WebView2 Runtime (Windows 10/11 thường có sẵn).\n" +
+		msg := "ExifFrame could not open its window.\n" +
+			"Microsoft Edge WebView2 Runtime is required (included in up-to-date Windows 10/11).\n" +
+			"Click OK to open the WebView2 download page.\n\n" +
+			"Không khởi động được cửa sổ ExifFrame. Máy cần Microsoft Edge WebView2 Runtime.\n" +
 			"Bấm OK để mở trang tải WebView2."
 		messageBox("ExifFrame", msg)
 		openPath("https://developer.microsoft.com/microsoft-edge/webview2/#download")

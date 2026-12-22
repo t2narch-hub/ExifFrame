@@ -58,3 +58,11 @@ LƯU Ý
 
 LOGO
 - Logo ExifFrame do Claude thiết kế riêng cho ứng dụng (thư mục logo: .svg, .png, .ico).
+
+NGÔN NGỮ / LANGUAGE
+- Nút EN | VI trên thanh trên cùng để đổi tiếng Anh / tiếng Việt (mặc định tiếng Anh).
+
+TỰ CẬP NHẬT
+- Mỗi lần mở app (có Internet), ExifFrame tự kiểm tra bản mới, tải về, thay bản cũ và mở lại.
+  Nếu đang có ảnh trong danh sách, app sẽ hỏi trước khi khởi động lại.
+- Bấm vào số phiên bản cạnh logo để kiểm tra cập nhật thủ công.

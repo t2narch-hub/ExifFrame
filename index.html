@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>ExifFrame v10</title>
+<title>ExifFrame</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
   *{box-sizing:border-box}
@@ -71,6 +71,11 @@
   #modal .msg{white-space:pre-wrap;font-size:14px;line-height:1.5;margin-bottom:16px;color:#eee}
   #modal .bt{display:flex;justify-content:flex-end;gap:8px}
   .hint{font-size:11px;color:#777;margin:4px 0}
+  .seg.lang{padding:2px}
+  .seg.lang button{padding:3px 8px;font-size:11px;font-weight:600;letter-spacing:.03em}
+  #ver{font-size:11px;color:#8a8d94;font-weight:400;cursor:pointer}
+  #ver:hover{color:#cfe0ff;text-decoration:underline}
+  #ver.new{color:#f2c94c}
 </style>
 </head>
 <body>
@@ -106,7 +111,7 @@
     <rect x="212" y="388" width="88" height="10" rx="5" fill="url(#sgold)"/>
   </g>
 </svg><div class="nm">ExifFrame</div><div class="sub">Frame · Exif · Style</div></div>
-<div id="modal"><div class="box"><div class="msg" id="modalMsg"></div><div class="bt"><button class="sec" id="modalNo">Hủy</button><button id="modalYes">OK</button></div></div></div>
+<div id="modal"><div class="box"><div class="msg" id="modalMsg" data-dyn></div><div class="bt"><button class="sec" id="modalNo">Hủy</button><button id="modalYes">OK</button></div></div></div>
 <header>
   <span class="logo"><svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="56 60 400 400">
   <defs>
@@ -140,21 +145,22 @@
     <rect x="212" y="388" width="88" height="10" rx="5" fill="url(#hgold)"/>
   </g>
 </svg></span>
-  <h1>ExifFrame <span style="font-size:11px;color:#8a8d94;font-weight:400">v10</span></h1>
+  <h1>ExifFrame <span id="ver" data-dyn></span></h1>
   <button class="sec" id="btnAdd">+ Thêm ảnh</button>
   <input type="file" id="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg" multiple hidden>
-  <span id="status"></span>
+  <span id="status" data-dyn></span>
   <span class="sp"></span>
+  <span class="seg lang" id="lang" title="Ngôn ngữ / Language"><button data-v="en">EN</button><button data-v="vi">VI</button></span>
   <button class="sec" id="btnOpen" title="Mở thư mục chứa ảnh đã xuất">📂 Thư mục output</button>
   <button id="btnOne" disabled>Xuất ảnh này</button>
-  <button id="btnSel" disabled>Xuất đã chọn (0)</button>
+  <button id="btnSel" disabled data-dyn></button>
   <button id="btnAll" disabled>Xuất tất cả</button>
 </header>
 <main>
   <aside id="side">
     <h3>Preset</h3>
     <div class="pbox">
-      <select id="presetSel"></select>
+      <select id="presetSel" data-dyn></select>
       <div class="row">
         <button class="sec" id="pSave" title="Ghi đè preset đang chọn bằng setting hiện tại">💾 Lưu đè</button>
         <button class="sec" id="pDel">🗑 Xóa</button>
@@ -164,14 +170,14 @@
         <button id="pNew" style="flex:none">+ Lưu mới</button>
       </div>
       <label style="margin-top:10px">Tự áp preset theo dòng máy <input type="checkbox" id="autoPreset" checked></label>
-      <div class="row"><button class="sec" id="pBind" disabled>🔗 Gán preset cho máy đang chọn</button></div>
-      <div class="hint" id="pInfo"></div>
+      <div class="row"><button class="sec" id="pBind" disabled data-dyn></button></div>
+      <div class="hint" id="pInfo" data-dyn></div>
       <div class="row">
         <button class="sec" id="pExport" title="Lưu toàn bộ preset ra file .json (để sao lưu / chép sang máy khác)">⬇ Xuất file preset</button>
         <button class="sec" id="pImport" title="Nạp preset từ file .json">⬆ Nhập file preset</button>
       </div>
       <input type="file" id="pImportFile" accept=".json,application/json" hidden>
-      <div class="hint" id="pPath"></div>
+      <div class="hint" id="pPath" data-dyn></div>
     </div>
 
     <h3>Kiểu bố cục</h3>
@@ -246,14 +252,14 @@
     <label>Máy <input type="text" id="ovCamera" placeholder="tự động"></label>
     <label>Thông số <input type="text" id="ovParams" placeholder="tự động"></label>
     <label>Ngày <input type="text" id="ovDate" placeholder="tự động"></label>
-    <div class="hint" id="ovHint">Để trống = lấy từ EXIF.</div>
-    <div class="meta" id="meta">Chưa có ảnh</div>
+    <div class="hint" id="ovHint" data-dyn></div>
+    <div class="meta" id="meta" data-dyn></div>
 
     <h3>Xuất file</h3>
     <label>Chất lượng JPEG <input type="range" id="quality" min="70" max="100" step="1" value="95"><span class="v" id="qualityV"></span></label>
     <label>Giữ EXIF gốc trong file <input type="checkbox" id="keepExif" checked></label>
     <label>Hậu tố tên file <input type="text" id="suffix" value="-frame"></label>
-    <div class="hint" id="outInfo"></div>
+    <div class="hint" id="outInfo" data-dyn></div>
   </aside>
   <section id="center">
     <div id="stage">
@@ -294,11 +300,11 @@
     <div id="tbar">
       <button class="sec" id="selAll">☑ Chọn tất cả</button>
       <button class="sec" id="selNone">☐ Bỏ chọn</button>
-      <span id="selInfo"></span>
+      <span id="selInfo" data-dyn></span>
       <span class="sp"></span>
       <button class="sec" id="btnReset" title="Bỏ hết ảnh trong danh sách để thêm lại từ đầu">⟲ Reset danh sách ảnh</button>
     </div>
-    <div id="thumbs"></div>
+    <div id="thumbs" data-dyn></div>
   </section>
 </main>
 <script>
@@ -312,6 +318,103 @@ async function api(path, opts = {}) {
   const r = await fetch(path, opts);
   if (!r.ok) throw new Error(await r.text());
   return r;
+}
+
+// ---------- language (EN default / VI) ----------
+let LANG = "en";
+try { LANG = localStorage.getItem("exifframe_lang") === "vi" ? "vi" : "en"; } catch (e) {}
+// Vietnamese source text -> English. {0},{1} are placeholders.
+const EN = {
+  // header & toolbar
+  "+ Thêm ảnh": "+ Add photos", "Mở thư mục chứa ảnh đã xuất": "Open the folder with exported photos",
+  "📂 Thư mục output": "📂 Output folder", "📂 Mở {0}": "📂 Open {0}", "Xuất ảnh này": "Export this photo",
+  "Xuất đã chọn ({0})": "Export selected ({0})", "Xuất tất cả": "Export all", "Hủy": "Cancel",
+  "Ngôn ngữ / Language": "Language / Ngôn ngữ",
+  // presets
+  "Ghi đè preset đang chọn bằng setting hiện tại": "Overwrite the selected preset with the current settings",
+  "💾 Lưu đè": "💾 Overwrite", "🗑 Xóa": "🗑 Delete", "Tên preset mới, vd: Kodak FZ55": "New preset name, e.g. Kodak FZ55",
+  "+ Lưu mới": "+ Save new", "Tự áp preset theo dòng máy": "Auto-apply preset by camera model",
+  "Lưu toàn bộ preset ra file .json (để sao lưu / chép sang máy khác)": "Save all presets to a .json file (backup / copy to another computer)",
+  "⬇ Xuất file preset": "⬇ Export presets", "Nạp preset từ file .json": "Load presets from a .json file", "⬆ Nhập file preset": "⬆ Import presets",
+  "— Tùy chỉnh (không dùng preset) —": "— Custom (no preset) —",
+  "🔗 Ảnh không có tên máy để gán": "🔗 Photo has no camera name to assign", "✂ Bỏ gán: {0}": "✂ Unassign: {0}", "🔗 Gán cho máy: {0}": "🔗 Assign to camera: {0}",
+  "Áp tự động cho: ": "Auto-applied to: ", "Preset này chưa gán máy nào.": "This preset isn't assigned to any camera.",
+  "Trắng – Giữa (giống Exif Styler)": "White – Center (Exif Styler look)", "Đen – Hai bên": "Black – Split", "Instagram 4:5 – bóng đổ": "Instagram 4:5 – shadow",
+  "Đã có preset \"{0}\". Ghi đè?": "Preset \"{0}\" already exists. Overwrite?", "✓ Đã lưu preset \"{0}\"": "✓ Saved preset \"{0}\"",
+  "✓ Đã cập nhật preset \"{0}\"": "✓ Updated preset \"{0}\"", "Xóa preset \"{0}\"?": "Delete preset \"{0}\"?",
+  "✓ Đã xuất preset: {0}": "✓ Presets exported: {0}", "Lỗi: {0}": "Error: {0}", "File không đúng định dạng preset.": "This file isn't a preset file.",
+  "✓ Đã nhập preset: {0} mới, {1} ghi đè": "✓ Presets imported: {0} new, {1} replaced", "Không lưu được preset: {0}": "Couldn't save presets: {0}",
+  "Preset dùng chung mọi phiên bản, lưu tại: {0}": "Presets are shared by all versions, stored at: {0}",
+  // layout / frame / text
+  "Kiểu bố cục": "Layout", "Giữa": "Center", "Hai bên": "Split", "1 dòng": "One line", "Chỉ viền": "Border only",
+  "Khung": "Frame", "Màu khung": "Frame color", "Trắng": "White", "Đen": "Black", "Viền cạnh": "Side border",
+  "Vùng chữ dưới": "Bottom text area", "Tỉ lệ khung": "Aspect ratio", "Theo ảnh": "Original", "1:1 (vuông)": "1:1 (square)",
+  "4:5 (dọc)": "4:5 (portrait)", "3:4 (dọc)": "3:4 (portrait)", "5:4 (ngang)": "5:4 (landscape)", "3:2 (ngang)": "3:2 (landscape)",
+  "16:9 (ngang)": "16:9 (landscape)", "Bóng đổ ảnh": "Photo shadow", "Bo góc ảnh": "Corner radius",
+  "Chữ": "Text", "Cỡ chữ": "Font size", "Chữ đậm tên máy": "Bold camera name", "Tiền tố": "Prefix",
+  "Hiện hãng máy": "Show camera brand", "Hiện ống kính": "Show lens", "Tiêu cự 35mm tương đương": "35mm-equivalent focal length",
+  "Định dạng ngày": "Date format", "Ẩn ngày": "Hide date",
+  // manual override
+  "Sửa tay thông tin": "Manual override", "Áp dụng cho": "Apply to", "Tất cả ảnh": "All photos",
+  "Ảnh cùng dòng máy": "Same camera model", "Chỉ ảnh đang chọn": "Selected photo only", "Máy": "Camera",
+  "Thông số": "Exposure", "Ngày": "Date", "tự động": "auto", "Để trống = lấy từ EXIF. ": "Leave empty = use EXIF. ",
+  "Đang áp cho tất cả ảnh (cả ảnh thêm sau).": "Applies to all photos (including ones added later).",
+  "Đang áp cho mọi ảnh của: {0} (được nhớ cho lần sau).": "Applies to every photo from: {0} (remembered for next time).",
+  "Ảnh này không có tên máy trong EXIF.": "This photo has no camera name in its EXIF.",
+  "Chỉ áp cho ảnh đang chọn — ưu tiên cao nhất.": "Applies to the selected photo only — highest priority.",
+  // photo info
+  "Chưa có ảnh": "No photo yet", "Kích thước": "Size", "Hãng": "Make", "Ống kính": "Lens", "Tiêu cự": "Focal length",
+  "Khẩu": "Aperture", "Tốc": "Shutter", "Ngày chụp": "Date taken", "Preset gán": "Assigned preset",
+  "Ảnh không có EXIF — hãy nhập tay ở trên.": "No EXIF in this photo — enter the info manually above.",
+  // export
+  "Xuất file": "Export", "Chất lượng JPEG": "JPEG quality", "Giữ EXIF gốc trong file": "Keep original EXIF",
+  "Hậu tố tên file": "File name suffix", "Lưu vào: {0}": "Saving to: {0}",
+  "Chế độ trình duyệt: ảnh sẽ được tải về.": "Browser mode: photos will be downloaded.",
+  "Chế độ trình duyệt: ảnh được tải về thư mục Downloads.": "Browser mode: photos are saved to your Downloads folder.",
+  "Đang xuất {0}/{1}…": "Exporting {0}/{1}…", "Xong, lỗi {0} ảnh": "Done, {0} failed", "✓ Đã xuất {0} ảnh": "✓ Exported {0} photos",
+  // photo list
+  "Kéo thả ảnh vào đây": "Drag & drop photos here", "hoặc bấm “+ Thêm ảnh”": "or click “+ Add photos”",
+  "JPG có EXIF (máy ảnh / điện thoại)": "JPGs with EXIF (camera / phone)", "☑ Chọn tất cả": "☑ Select all", "☐ Bỏ chọn": "☐ Deselect",
+  "Bỏ hết ảnh trong danh sách để thêm lại từ đầu": "Remove all photos from the list to start over", "⟲ Reset danh sách ảnh": "⟲ Clear photo list",
+  "Đã chọn {0}/{1} ảnh": "{0}/{1} photos selected",
+  "Tick ô vuông trên ảnh, hoặc {0}+click / Shift+click để chọn nhiều ảnh": "Tick the box on a photo, or {0}+click / Shift+click to select several",
+  "Bỏ": "Remove", "Chọn để xuất": "Select for export", "Preset tự áp": "Auto preset",
+  "Đang đọc {0}/{1}…": "Reading {0}/{1}…", "{0} ảnh": "{0} photos", "Không đọc được: {0}": "Couldn't read: {0}",
+  "Bỏ toàn bộ {0} ảnh khỏi danh sách để thêm lại từ đầu?\n(Ảnh gốc và ảnh đã xuất không bị xóa)": "Remove all {0} photos from the list to start over?\n(Original and exported files are not deleted)",
+  "Đã reset danh sách ảnh": "Photo list cleared",
+  // updates
+  "Bấm để kiểm tra cập nhật": "Click to check for updates", "Đang kiểm tra cập nhật…": "Checking for updates…",
+  "Bạn đang dùng bản mới nhất ({0}).": "You're on the latest version ({0}).",
+  "Không kiểm tra được cập nhật. Hãy kiểm tra kết nối Internet.\n({0})": "Couldn't check for updates. Please check your Internet connection.\n({0})",
+  "Bản này không tự cập nhật được: {0}": "This copy can't update itself: {0}",
+  "⬇ Đang tải bản {0}… {1}": "⬇ Downloading {0}… {1}", "Có bản mới {0} — bấm để cập nhật": "New version {0} — click to update",
+  "Đã tải xong {0}. Khởi động lại để cập nhật ngay?\n(Danh sách ảnh đang mở sẽ được làm trống, cài đặt và preset được giữ nguyên)":
+    "{0} is downloaded. Restart now to update?\n(The open photo list will be cleared; settings and presets are kept)",
+  "Đang cập nhật lên {0}, app sẽ tự mở lại…": "Updating to {0}, the app will reopen…",
+  "Cập nhật thất bại: {0}": "Update failed: {0}",
+};
+function T(s, ...a) {
+  const r = LANG === "en" && EN[s] != null ? EN[s] : s;
+  return a.length ? r.replace(/\{(\d)\}/g, (_, i) => a[i]) : r;
+}
+const pname = n => (LANG === "en" && EN[n]) || n;  // built-in preset names follow the language
+function translateStatic() {
+  const skip = n => n.closest("script,style,svg,[data-dyn]");
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT,
+    { acceptNode: n => n.parentElement && skip(n.parentElement) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  for (let n; (n = w.nextNode());) {
+    if (n._vi == null) n._vi = n.nodeValue;
+    const raw = n._vi, k = raw.trim();
+    if (k) n.nodeValue = LANG === "en" && EN[k] != null ? raw.replace(k, () => EN[k]) : raw;
+  }
+  document.querySelectorAll("[title],[placeholder]").forEach(el => {
+    if (skip(el)) return;
+    for (const a of ["title", "placeholder"]) {
+      if (!el.hasAttribute(a)) continue;
+      const key = "_vi_" + a; if (el[key] == null) el[key] = el.getAttribute(a);
+      el.setAttribute(a, T(el[key]));
+    }
+  });
 }
 
 // ---------- in-app dialogs (work the same in every webview) ----------
@@ -465,9 +568,9 @@ function showOv() {
   const k = it ? modelKey(it.exif) : "";
   const dis = (sc === "one" && !it) || (sc === "model" && !k);
   ["ovCamera", "ovParams", "ovDate"].forEach(id => $(id).disabled = dis);
-  $("ovHint").textContent = "Để trống = lấy từ EXIF. " + (sc === "all" ? "Đang áp cho tất cả ảnh (cả ảnh thêm sau)." :
-    sc === "model" ? (k ? `Đang áp cho mọi ảnh của: ${k} (được nhớ cho lần sau).` : "Ảnh này không có tên máy trong EXIF.") :
-    "Chỉ áp cho ảnh đang chọn — ưu tiên cao nhất.");
+  $("ovHint").textContent = T("Để trống = lấy từ EXIF. ") + (sc === "all" ? T("Đang áp cho tất cả ảnh (cả ảnh thêm sau).") :
+    sc === "model" ? (k ? T("Đang áp cho mọi ảnh của: {0} (được nhớ cho lần sau).", k) : T("Ảnh này không có tên máy trong EXIF.")) :
+    T("Chỉ áp cho ảnh đang chọn — ưu tiên cao nhất."));
 }
 function texts(it) {
   const ex = it.exif, ov = effOv(it);
@@ -590,15 +693,15 @@ function refresh() {
   updateSelUI();
 }
 function showMeta() {
-  if (cur < 0) { $("meta").textContent = "Chưa có ảnh"; return; }
+  if (cur < 0) { $("meta").textContent = T("Chưa có ảnh"); return; }
   const it = items[cur], ex = it.exif;
   showOv();
   const rows = [["File", it.name], ["Kích thước", it.bmp.width + "×" + it.bmp.height], ["Hãng", ex.Make], ["Máy", ex.Model],
     ["Ống kính", ex.LensModel], ["Tiêu cự", ex.FocalLength && trimNum(ex.FocalLength) + "mm" + (ex.FocalLength35 ? " (" + ex.FocalLength35 + "mm eq)" : "")],
     ["Khẩu", ex.FNumber && "f/" + trimNum(ex.FNumber)], ["Tốc", exposure(ex)], ["ISO", ex.ISO], ["Ngày chụp", ex.DateTimeOriginal || ex.DateTime]];
-  $("meta").innerHTML = rows.filter(r => r[1]).map(r => `<b>${r[0]}:</b> ${String(r[1]).replace(/</g, "&lt;")}`).join("<br>")
-    + (presetFor(it) ? `<br><b>Preset gán:</b> ${presetFor(it).name.replace(/</g, "&lt;")}` : "")
-    + (ex.Make || ex.Model ? "" : "<br><i>Ảnh không có EXIF — hãy nhập tay ở trên.</i>");
+  $("meta").innerHTML = rows.filter(r => r[1]).map(r => `<b>${T(r[0])}:</b> ${String(r[1]).replace(/</g, "&lt;")}`).join("<br>")
+    + (presetFor(it) ? `<br><b>${T("Preset gán")}:</b> ${pname(presetFor(it).name).replace(/</g, "&lt;")}` : "")
+    + (ex.Make || ex.Model ? "" : `<br><i>${T("Ảnh không có EXIF — hãy nhập tay ở trên.")}</i>`);
 }
 function select(i) {
   cur = i;
@@ -609,16 +712,16 @@ function select(i) {
 let anchor = -1;
 function updateSelUI() {
   const n = items.filter(it => it.checked).length;
-  $("btnSel").textContent = `Xuất đã chọn (${n})`;
+  $("btnSel").textContent = T("Xuất đã chọn ({0})", n);
   $("btnSel").disabled = !n;
-  $("selInfo").textContent = n ? `Đã chọn ${n}/${items.length} ảnh` : `Tick ô vuông trên ảnh, hoặc ${IS_MAC ? "⌘" : "Ctrl"}+click / Shift+click để chọn nhiều ảnh`;
+  $("selInfo").textContent = n ? T("Đã chọn {0}/{1} ảnh", n, items.length) : T("Tick ô vuông trên ảnh, hoặc {0}+click / Shift+click để chọn nhiều ảnh", IS_MAC ? "⌘" : "Ctrl");
   $("btnReset").disabled = $("selAll").disabled = $("selNone").disabled = !items.length;
 }
 function drawThumbs() {
   const th = $("thumbs"); th.innerHTML = "";
   items.forEach((it, i) => {
     const d = document.createElement("div"); d.className = "t" + (i === cur ? " sel" : "") + (it.checked ? " chk" : "");
-    d.innerHTML = `<img src="${it.thumb}"><div class="x" title="Bỏ">×</div><div class="ck" title="Chọn để xuất">${it.checked ? "✓" : ""}</div>${it.done ? '<div class="ok">✓</div>' : ""}${$("autoPreset").checked && presetFor(it) ? `<div class="pn" title="Preset tự áp">${presetFor(it).name.replace(/</g, "&lt;")}</div>` : ""}`;
+    d.innerHTML = `<img src="${it.thumb}"><div class="x" title="${T("Bỏ")}">×</div><div class="ck" title="${T("Chọn để xuất")}">${it.checked ? "✓" : ""}</div>${it.done ? '<div class="ok">✓</div>' : ""}${$("autoPreset").checked && presetFor(it) ? `<div class="pn" title="${T("Preset tự áp")}">${pname(presetFor(it).name).replace(/</g, "&lt;")}</div>` : ""}`;
     d.onclick = e => {
       if (e.target.classList.contains("x")) {
         items.splice(i, 1);
@@ -641,7 +744,7 @@ async function addFiles(files) {
   const list = [...files].filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|webp)$/i.test(f.name));
   let n = 0;
   for (const f of list) {
-    $("status").textContent = `Đang đọc ${++n}/${list.length}…`;
+    $("status").textContent = T("Đang đọc {0}/{1}…", ++n, list.length);
     try {
       const buf = await f.arrayBuffer();
       const exif = parseExif(buf);
@@ -650,9 +753,9 @@ async function addFiles(files) {
       tc.width = Math.round(bmp.width * ts); tc.height = 150;
       tc.getContext("2d").drawImage(bmp, 0, 0, tc.width, tc.height);
       items.push({ name: f.name, buf, exif, bmp, thumb: tc.toDataURL("image/jpeg", 0.7), ov: {}, done: false });
-    } catch (e) { console.error(e); uiAlert("Không đọc được: " + f.name); }
+    } catch (e) { console.error(e); uiAlert(T("Không đọc được: {0}", f.name)); }
   }
-  $("status").textContent = items.length ? `${items.length} ảnh` : "";
+  $("status").textContent = items.length ? T("{0} ảnh", items.length) : "";
   drawThumbs();
   if (cur < 0 && items.length) select(0); else refresh();
 }
@@ -693,14 +796,14 @@ async function exportList(list, dir) {
   let n = 0, err = 0;
   if (dir) lastDir = dir;
   for (const it of list) {
-    $("status").textContent = `Đang xuất ${++n}/${list.length}…`;
+    $("status").textContent = T("Đang xuất {0}/{1}…", ++n, list.length);
     const p = auto ? presetFor(it) : null;
     applySettings(Object.assign({}, base, p ? p.settings : {}));
     try { await exportItem(it, dir); } catch (e) { err++; console.error(e); }
   }
   applySettings(base);
-  $("status").textContent = (err ? `Xong, lỗi ${err} ảnh` : `✓ Đã xuất ${list.length} ảnh`) + (dir ? ` → output\\${dir}` : " → output");
-  if (dir && !err) $("btnOpen").textContent = "📂 Mở " + dir;
+  $("status").textContent = (err ? T("Xong, lỗi {0} ảnh", err) : T("✓ Đã xuất {0} ảnh", list.length)) + (dir ? ` → output${IS_MAC ? "/" : "\\"}${dir}` : " → output");
+  if (dir && !err) { openDir = dir; setOpenLabel(); }
   drawThumbs(); refresh();
 }
 
@@ -708,7 +811,8 @@ async function exportList(list, dir) {
 $("btnAdd").onclick = () => $("file").click();
 $("file").onchange = e => { addFiles(e.target.files); e.target.value = ""; };
 $("btnOne").onclick = () => cur >= 0 && exportList([items[cur]]);
-let lastDir = "";
+let lastDir = "", openDir = "";
+function setOpenLabel() { $("btnOpen").textContent = openDir ? T("📂 Mở {0}", openDir) : T("📂 Thư mục output"); }
 function batchFolder() {
   const d = new Date(), z = n => String(n).padStart(2, "0");
   return `${z(d.getFullYear() % 100)}${z(d.getMonth() + 1)}${z(d.getDate())}_exif_styled_photos`;
@@ -718,14 +822,14 @@ $("btnSel").onclick = () => { const l = items.filter(it => it.checked); if (l.le
 $("selAll").onclick = () => { items.forEach(it => it.checked = true); drawThumbs(); updateSelUI(); };
 $("selNone").onclick = () => { items.forEach(it => it.checked = false); drawThumbs(); updateSelUI(); };
 $("btnReset").onclick = async () => {
-  if (!items.length || !(await uiConfirm(`Bỏ toàn bộ ${items.length} ảnh khỏi danh sách để thêm lại từ đầu?\n(Ảnh gốc và ảnh đã xuất không bị xóa)`))) return;
+  if (!items.length || !(await uiConfirm(T("Bỏ toàn bộ {0} ảnh khỏi danh sách để thêm lại từ đầu?\n(Ảnh gốc và ảnh đã xuất không bị xóa)", items.length)))) return;
   items.forEach(it => { try { it.bmp.close(); } catch (e) {} });
   items.length = 0; cur = -1; anchor = -1;
   drawThumbs(); showMeta(); showOv(); refresh();
-  $("status").textContent = "Đã reset danh sách ảnh";
+  $("status").textContent = T("Đã reset danh sách ảnh");
 };
-$("btnOpen").onclick = () => SERVER ? api("/api/open" + (lastDir ? "?dir=" + encodeURIComponent(lastDir) : "")) : uiAlert("Chế độ trình duyệt: ảnh được tải về thư mục Downloads.");
-document.querySelectorAll(".seg").forEach(seg => seg.addEventListener("click", e => {
+$("btnOpen").onclick = () => SERVER ? api("/api/open" + (lastDir ? "?dir=" + encodeURIComponent(lastDir) : "")) : uiAlert(T("Chế độ trình duyệt: ảnh được tải về thư mục Downloads."));
+document.querySelectorAll("#side .seg").forEach(seg => seg.addEventListener("click", e => {
   const bt = e.target.closest("button"); if (!bt) return;
   seg.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === bt));
   if (seg.id === "colorPreset") $("frameColor").value = bt.dataset.v;
@@ -798,12 +902,12 @@ async function storePresets() {
   try {
     if (SERVER) await api("/api/presets", { method: "POST", body });
     else localStorage.setItem("exifframe_presets", body);
-  } catch (e) { uiAlert("Không lưu được preset: " + e.message); }
+  } catch (e) { uiAlert(T("Không lưu được preset: {0}", e.message)); }
 }
 function drawPresets(sel) {
   const ps = $("presetSel");
-  ps.innerHTML = `<option value="">— Tùy chỉnh (không dùng preset) —</option>` +
-    presets.map((p, i) => `<option value="${i}">${p.name.replace(/</g, "&lt;")}${p.models && p.models.length ? "  🔗" + p.models.length : ""}</option>`).join("");
+  ps.innerHTML = `<option value="">${T("— Tùy chỉnh (không dùng preset) —")}</option>` +
+    presets.map((p, i) => `<option value="${i}">${pname(p.name).replace(/</g, "&lt;")}${p.models && p.models.length ? "  🔗" + p.models.length : ""}</option>`).join("");
   ps.value = sel != null && presets[sel] ? String(sel) : "";
   updatePresetInfo();
 }
@@ -813,8 +917,8 @@ function updatePresetInfo() {
   const it = items[cur], key = it ? modelKey(it.exif) : "";
   $("pBind").disabled = !p || !key;
   const bound = p && key && p.models.includes(key);
-  $("pBind").textContent = !key ? "🔗 Ảnh không có tên máy để gán" : bound ? `✂ Bỏ gán: ${key}` : `🔗 Gán cho máy: ${key}`;
-  $("pInfo").innerHTML = p && p.models.length ? "Áp tự động cho: " + p.models.map(m => `<span class="tag">${m.replace(/</g, "&lt;")}</span>`).join("") : (p ? "Preset này chưa gán máy nào." : "");
+  $("pBind").textContent = !key ? T("🔗 Ảnh không có tên máy để gán") : bound ? T("✂ Bỏ gán: {0}", key) : T("🔗 Gán cho máy: {0}", key);
+  $("pInfo").innerHTML = p && p.models.length ? T("Áp tự động cho: ") + p.models.map(m => `<span class="tag">${m.replace(/</g, "&lt;")}</span>`).join("") : (p ? T("Preset này chưa gán máy nào.") : "");
 }
 $("presetSel").onchange = () => {
   const p = presets[$("presetSel").value];
@@ -824,19 +928,19 @@ $("presetSel").onchange = () => {
 $("pNew").onclick = async () => {
   const name = $("pName").value.trim() || (items[cur] && modelKey(items[cur].exif)) || "Preset " + (presets.length + 1);
   const ex = presets.findIndex(p => p.name === name);
-  if (ex >= 0 && !(await uiConfirm(`Đã có preset "${name}". Ghi đè?`))) return;
+  if (ex >= 0 && !(await uiConfirm(T("Đã có preset \"{0}\". Ghi đè?", name)))) return;
   const p = { name, models: ex >= 0 ? presets[ex].models : [], settings: getSettings() };
   let idx = ex >= 0 ? ex : presets.push(p) - 1; presets[idx] = p;
   await storePresets(); $("pName").value = ""; drawPresets(idx); save();
-  $("status").textContent = `✓ Đã lưu preset "${name}"`;
+  $("status").textContent = T("✓ Đã lưu preset \"{0}\"", name);
 };
 $("pSave").onclick = async () => {
   const i = $("presetSel").value, p = presets[i]; if (!p) return;
   p.settings = getSettings(); await storePresets(); drawPresets(i);
-  $("status").textContent = `✓ Đã cập nhật preset "${p.name}"`;
+  $("status").textContent = T("✓ Đã cập nhật preset \"{0}\"", pname(p.name));
 };
 $("pDel").onclick = async () => {
-  const i = $("presetSel").value, p = presets[i]; if (!p || !(await uiConfirm(`Xóa preset "${p.name}"?`))) return;
+  const i = $("presetSel").value, p = presets[i]; if (!p || !(await uiConfirm(T("Xóa preset \"{0}\"?", pname(p.name))))) return;
   presets.splice(i, 1); await storePresets(); drawPresets(); drawThumbs(); save();
 };
 $("pBind").onclick = async () => {
@@ -849,8 +953,8 @@ $("pBind").onclick = async () => {
 $("pExport").onclick = async () => {
   const body = JSON.stringify(presets, null, 2);
   if (SERVER) {
-    try { const j = await (await api("/api/presets/export", { method: "POST", body })).json(); $("status").textContent = "✓ Đã xuất preset: " + j.path; }
-    catch (e) { uiAlert("Lỗi: " + e.message); }
+    try { const j = await (await api("/api/presets/export", { method: "POST", body })).json(); $("status").textContent = T("✓ Đã xuất preset: {0}", j.path); }
+    catch (e) { uiAlert(T("Lỗi: {0}", e.message)); }
   } else {
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([body], { type: "application/json" }));
     a.download = "ExifFrame_presets.json"; a.click();
@@ -860,7 +964,7 @@ $("pImport").onclick = () => $("pImportFile").click();
 $("pImportFile").onchange = async e => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
   let arr;
-  try { arr = JSON.parse(await f.text()); if (!Array.isArray(arr)) throw 0; } catch (_) { uiAlert("File không đúng định dạng preset."); return; }
+  try { arr = JSON.parse(await f.text()); if (!Array.isArray(arr)) throw 0; } catch (_) { uiAlert(T("File không đúng định dạng preset.")); return; }
   let added = 0, replaced = 0;
   for (const p of arr) {
     if (!p || typeof p.name !== "string" || typeof p.settings !== "object") continue;
@@ -870,7 +974,7 @@ $("pImportFile").onchange = async e => {
     if (i >= 0) { presets[i] = p; replaced++; } else { presets.push(p); added++; }
   }
   await storePresets(); drawPresets(); drawThumbs(); if (cur >= 0) select(cur);
-  $("status").textContent = `✓ Đã nhập preset: ${added} mới, ${replaced} ghi đè`;
+  $("status").textContent = T("✓ Đã nhập preset: {0} mới, {1} ghi đè", added, replaced);
 };
 $("autoPreset").onchange = () => { save(); drawThumbs(); if (cur >= 0) select(cur); };
 function autoApply(it) {
@@ -894,8 +998,69 @@ function autoApply(it) {
   drawPresets(st && st.preset !== "" ? st.preset : null);
   refresh();
 })();
-if (SERVER) api("/api/info").then(r => r.json()).then(j => { $("outInfo").textContent = "Lưu vào: " + j.outDir; $("pPath").textContent = "Preset dùng chung mọi phiên bản, lưu tại: " + j.presetFile; }).catch(() => {});
-else $("outInfo").textContent = "Chế độ trình duyệt: ảnh sẽ được tải về.";
+let INFO = null;
+function infoLabels() {
+  $("outInfo").textContent = INFO ? T("Lưu vào: {0}", INFO.outDir) : SERVER ? "" : T("Chế độ trình duyệt: ảnh sẽ được tải về.");
+  $("pPath").textContent = INFO ? T("Preset dùng chung mọi phiên bản, lưu tại: {0}", INFO.presetFile) : "";
+  $("ver").title = T("Bấm để kiểm tra cập nhật");
+  if (!$("ver").classList.contains("new")) $("ver").textContent = INFO ? INFO.version : "";
+}
+if (SERVER) api("/api/info").then(r => r.json()).then(j => { INFO = j; document.title = "ExifFrame " + j.version; infoLabels(); }).catch(() => {});
+
+// language switch
+function setLang(l) {
+  LANG = l === "vi" ? "vi" : "en";
+  try { localStorage.setItem("exifframe_lang", LANG); } catch (e) {}
+  document.documentElement.lang = LANG;
+  document.querySelectorAll("#lang button").forEach(b => b.classList.toggle("on", b.dataset.v === LANG));
+  translateStatic();
+  drawPresets($("presetSel").value === "" ? null : $("presetSel").value);
+  showOv(); showMeta(); updateSelUI(); drawThumbs(); setOpenLabel(); infoLabels();
+  if (updLatest) $("ver").textContent = T("Có bản mới {0} — bấm để cập nhật", updLatest);
+  $("status").textContent = "";
+}
+$("lang").onclick = e => { const b = e.target.closest("button"); if (b && b.dataset.v !== LANG) setLang(b.dataset.v); };
+
+// ---------- auto update (GitHub Releases) ----------
+let updLatest = "", updBusy = false;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function checkUpdate(manual) {
+  if (!SERVER || updBusy) return;
+  updBusy = true;
+  try {
+    if (manual) $("status").textContent = T("Đang kiểm tra cập nhật…");
+    let j;
+    try { j = await (await api("/api/update/check")).json(); } catch (e) { j = { error: e.message }; }
+    if (j.error) { if (manual) { $("status").textContent = ""; uiAlert(T("Không kiểm tra được cập nhật. Hãy kiểm tra kết nối Internet.\n({0})", j.error)); } return; }
+    if (!j.available) { if (manual) { $("status").textContent = ""; uiAlert(T("Bạn đang dùng bản mới nhất ({0}).", j.current)); } return; }
+    updLatest = j.latest;
+    $("ver").classList.add("new"); $("ver").textContent = T("Có bản mới {0} — bấm để cập nhật", j.latest);
+    if (!j.supported) { if (manual) uiAlert(T("Bản này không tự cập nhật được: {0}", j.reason || "")); return; }
+    // download in the background
+    await api("/api/update/download", { method: "POST" });
+    let s;
+    for (;;) {
+      await sleep(400);
+      s = await (await api("/api/update/status")).json();
+      if (s.state !== "downloading") break;
+      const pct = s.total ? Math.round(s.got * 100 / s.total) + "%" : (s.got / 1048576).toFixed(1) + " MB";
+      $("status").textContent = T("⬇ Đang tải bản {0}… {1}", s.latest || j.latest, pct);
+    }
+    $("status").textContent = "";
+    if (s.state !== "ready") { if (manual) uiAlert(T("Cập nhật thất bại: {0}", s.error)); else $("status").textContent = T("Cập nhật thất bại: {0}", s.error); return; }
+    // nothing open -> update right away; otherwise ask first so open work isn't lost
+    if (items.length && !(await uiConfirm(T("Đã tải xong {0}. Khởi động lại để cập nhật ngay?\n(Danh sách ảnh đang mở sẽ được làm trống, cài đặt và preset được giữ nguyên)", j.latest)))) return;
+    save();
+    $("status").textContent = T("Đang cập nhật lên {0}, app sẽ tự mở lại…", j.latest);
+    try { await api("/api/update/apply", { method: "POST" }); }
+    catch (e) { $("status").textContent = ""; uiAlert(T("Cập nhật thất bại: {0}", e.message)); }
+  } catch (e) { console.warn(e); }
+  finally { updBusy = false; }
+}
+$("ver").onclick = () => checkUpdate(true);
+if (SERVER) setTimeout(() => checkUpdate(false), 2500);
+
+setLang(LANG);
 refresh();
 setTimeout(() => { $("splash").classList.add("hide"); setTimeout(() => $("splash").remove(), 600); }, 1100);
 </script>

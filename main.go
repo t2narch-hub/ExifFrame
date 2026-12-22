@@ -20,7 +20,8 @@ import (
 //go:embed index.html
 var indexHTML []byte
 
-const version = "v10"
+// version is set at build time from the release tag (scripts/build.sh -X main.version=...).
+var version = "v1.01"
 
 var outDir string
 var token string
@@ -158,6 +159,8 @@ func main() {
 		revealFile(p)
 		json.NewEncoder(w).Encode(map[string]string{"path": p})
 	})
+	registerUpdateAPI(mux)
+	cleanupUpdates()
 	mux.HandleFunc("/api/open", func(w http.ResponseWriter, r *http.Request) {
 		if !auth(w, r) {
 			return
@@ -175,6 +178,11 @@ func main() {
 
 	// fixed port so browser-saved settings persist between runs; fallback to random
 	ln, err := net.Listen("tcp", "127.0.0.1:17871")
+	// just updated: the previous version may still be closing and holding the port
+	for i := 0; err != nil && hasArg("--updated") && i < 40; i++ {
+		time.Sleep(250 * time.Millisecond)
+		ln, err = net.Listen("tcp", "127.0.0.1:17871")
+	}
 	if err != nil {
 		ln, err = net.Listen("tcp", "127.0.0.1:0")
 	}
@@ -196,6 +204,15 @@ func main() {
 		openPath(url)
 	}
 	select {}
+}
+
+func hasArg(a string) bool {
+	for _, x := range os.Args[1:] {
+		if x == a {
+			return true
+		}
+	}
+	return false
 }
 
 func auth(w http.ResponseWriter, r *http.Request) bool {
