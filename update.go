@@ -148,6 +148,13 @@ func releaseAsset(rel *ghRelease) (string, int64) {
 	if suf == "" {
 		return "", 0
 	}
+	if runtime.GOOS == "windows" { // Windows releases ship a plain ExifFrame.exe
+		for _, a := range rel.Assets {
+			if strings.EqualFold(a.Name, "ExifFrame.exe") {
+				return a.URL, a.Size
+			}
+		}
+	}
 	for _, a := range rel.Assets {
 		if strings.HasSuffix(a.Name, suf) && strings.HasPrefix(a.Name, "ExifFrame_") {
 			return a.URL, a.Size
@@ -213,6 +220,10 @@ func downloadUpdate() {
 		return
 	}
 	zipPath := filepath.Join(stage, "update.zip")
+	direct := strings.HasSuffix(strings.ToLower(asset), ".exe")
+	if direct {
+		zipPath = filepath.Join(stage, "ExifFrame.exe")
+	}
 	req, _ := http.NewRequest("GET", asset, nil)
 	req.Header.Set("User-Agent", "ExifFrame/"+version)
 	r, err := httpc.Do(req)
@@ -236,8 +247,13 @@ func downloadUpdate() {
 		fail(err)
 		return
 	}
-	newPath, err := unpack(zipPath, stage)
-	os.Remove(zipPath)
+	var newPath string
+	if direct {
+		newPath, err = zipPath, checkExe(zipPath)
+	} else {
+		newPath, err = unpack(zipPath, stage)
+		os.Remove(zipPath)
+	}
 	if err != nil {
 		os.RemoveAll(stage)
 		fail(err)
@@ -246,6 +262,23 @@ func downloadUpdate() {
 	upd.Lock()
 	upd.State, upd.stageDir, upd.newPath = "ready", stage, newPath
 	upd.Unlock()
+}
+
+// checkExe makes sure a downloaded exe is a real Windows program, not an error page.
+func checkExe(p string) error {
+	f, err := os.Open(p)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	b := make([]byte, 2)
+	if _, err := io.ReadFull(f, b); err != nil || string(b) != "MZ" {
+		return errors.New("downloaded file is not a valid ExifFrame.exe")
+	}
+	if st, _ := f.Stat(); st.Size() < 1<<20 {
+		return errors.New("downloaded ExifFrame.exe is incomplete")
+	}
+	return nil
 }
 
 // unpack extracts what this platform needs from the release zip and returns its path.

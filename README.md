@@ -10,7 +10,15 @@
 </p>
 
 <p align="center">
-  <a href="../../releases/latest"><b>⬇ Tải bản mới nhất / Download latest release</b></a>
+  <a href="https://github.com/t2narch-hub/ExifFrame/releases/latest/download/ExifFrame.exe"><b>⬇ Windows: ExifFrame.exe</b></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/t2narch-hub/ExifFrame/releases/latest/download/ExifFrame_macOS.zip"><b>⬇ macOS: ExifFrame_macOS.zip</b></a>
+  <br><sub>Luôn là bản mới nhất / always the latest version</sub>
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="License: MIT"></a>
+  <a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/t2narch-hub/ExifFrame" alt="Latest release"></a>
 </p>
 
 ![ExifFrame](docs/screenshot.png)
@@ -30,12 +38,12 @@
 
 ## Cài đặt
 
-Tải file zip trong mục [Releases](../../releases/latest).
+**Windows 10/11** — tải [**ExifFrame.exe**](https://github.com/t2narch-hub/ExifFrame/releases/latest/download/ExifFrame.exe) và chạy luôn, không cần giải nén hay cài đặt.
+Nên đặt file exe vào một thư mục riêng (vd. `Documents\ExifFrame`), vì ảnh xuất ra nằm trong thư mục `output` cạnh exe.
+Cần Microsoft Edge WebView2 Runtime (có sẵn trên Windows 10/11 cập nhật).
+Lần đầu chạy, nếu Windows SmartScreen cảnh báo: bấm *More info* → *Run anyway*.
 
-**Windows 10/11** — giải nén, chạy `ExifFrame.exe`. Cần Microsoft Edge WebView2 Runtime (có sẵn trên Windows 10/11 cập nhật).
-Nếu gặp cảnh báo SmartScreen: chuột phải file zip → *Properties* → tick **Unblock** → OK rồi mới giải nén (hoặc bấm *More info* → *Run anyway*).
-
-**macOS 11+** (Apple Silicon & Intel) — giải nén, kéo `ExifFrame.app` vào Applications.
+**macOS 11+** (Apple Silicon & Intel) — tải [**ExifFrame_macOS.zip**](https://github.com/t2narch-hub/ExifFrame/releases/latest/download/ExifFrame_macOS.zip), giải nén, kéo `ExifFrame.app` vào Applications.
 App chưa được Apple notarize nên lần đầu mở: *System Settings → Privacy & Security → Open Anyway*, hoặc chạy `xattr -cr /Applications/ExifFrame.app`.
 
 | | Windows | macOS |
@@ -48,10 +56,10 @@ App chưa được Apple notarize nên lần đầu mở: *System Settings → P
 Cần Go 1.24+, python3, zip (tùy chọn: [`rcodesign`](https://github.com/indygreg/apple-platform-rs) để ký ad-hoc app macOS).
 
 ```bash
-scripts/build.sh 1.01     # -> dist/ExifFrame_v1.01_Windows.zip, dist/ExifFrame_v1.01_macOS.zip
+scripts/build.sh 1.02     # -> dist/ExifFrame.exe, dist/ExifFrame_macOS.zip
 ```
 
-Toàn bộ build chạy được trên Linux (không cần cgo / Xcode). Phát hành bản mới: đổi `var version = "v1.02"` trong `main.go` rồi push lên `main` — workflow `Release` tự build, tạo tag + bản phát hành, và các app đã cài sẽ tự cập nhật.
+Toàn bộ build chạy được trên Linux (không cần cgo / Xcode). Phát hành bản mới: đổi `var version = "v1.03"` trong `main.go` rồi push lên `main` — workflow `Release` tự build, tạo tag + bản phát hành, và các app đã cài sẽ tự cập nhật.
 
 ### Cấu trúc
 

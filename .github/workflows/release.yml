@@ -60,7 +60,9 @@ jobs:
         if: steps.ver.outputs.publish == 'true' || github.event_name == 'workflow_dispatch'
         with:
           name: ExifFrame_v${{ steps.ver.outputs.version }}
-          path: dist/*.zip
+          path: |
+            dist/ExifFrame.exe
+            dist/ExifFrame_macOS.zip
 
       - name: Publish release
         if: steps.ver.outputs.publish == 'true'
@@ -69,6 +71,14 @@ jobs:
           tag_name: ${{ steps.ver.outputs.tag }}
           target_commitish: ${{ github.sha }}
           name: ExifFrame ${{ steps.ver.outputs.tag }}
-          files: dist/*.zip
+          # ExifFrame_Windows.zip only for v1.02, so v1.01 apps (zip-based updater) can still update
+          files: |
+            dist/ExifFrame.exe
+            dist/ExifFrame_macOS.zip
+            ${{ steps.ver.outputs.tag == 'v1.02' && 'dist/ExifFrame_Windows.zip' || '' }}
+          body: |
+            **Windows:** download [ExifFrame.exe](https://github.com/${{ github.repository }}/releases/download/${{ steps.ver.outputs.tag }}/ExifFrame.exe) and run it (put it in its own folder — exported photos go to `output` next to the exe).
+            **macOS:** download ExifFrame_macOS.zip, unzip, drag ExifFrame.app to Applications.
+            Already installed? ExifFrame updates itself on next launch.
           generate_release_notes: true
           make_latest: true
