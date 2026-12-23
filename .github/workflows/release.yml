@@ -52,6 +52,10 @@ jobs:
           curl -fsSL "https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign%2F${V}/apple-codesign-${V}-x86_64-unknown-linux-musl.tar.gz" | tar xz
           sudo install "apple-codesign-${V}-x86_64-unknown-linux-musl/rcodesign" /usr/local/bin/
 
+      - name: Install go-winres (Windows exe version info)
+        if: steps.ver.outputs.publish == 'true' || github.event_name == 'workflow_dispatch'
+        run: go install github.com/tc-hib/go-winres@v0.3.3
+
       - name: Build
         if: steps.ver.outputs.publish == 'true' || github.event_name == 'workflow_dispatch'
         run: bash scripts/build.sh "${{ steps.ver.outputs.version }}"

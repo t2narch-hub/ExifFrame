@@ -74,4 +74,4 @@ Toàn bộ build chạy được trên Linux (không cần cgo / Xcode). Phát h
 
 ## License
 
-[MIT](LICENSE) © 2026 Van Phan
+[MIT](LICENSE) © 2026 Tu Thanh Nhan
