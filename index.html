@@ -28,7 +28,10 @@
   ::-webkit-scrollbar{width:10px;height:10px}
   ::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:10px;border:3px solid transparent;background-clip:padding-box}
   ::-webkit-scrollbar-thumb:hover{background:var(--outline);background-clip:padding-box;border:3px solid transparent}
-  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+  /* keep scrollbars clear of the rounded corners of their pane */
+  #side::-webkit-scrollbar-track{margin:var(--radius) 0}
+  #thumbs::-webkit-scrollbar-track{margin:0 var(--radius)}
 
   /* ----- top app bar ----- */
   header{padding:10px 16px 6px;display:flex;align-items:center;gap:10px}
@@ -48,7 +51,7 @@
 
   /* ----- two work panes ----- */
   main{flex:1;display:flex;min-height:0;gap:12px;padding:6px 12px 12px}
-  #side{width:330px;flex:none;overflow:auto;background:var(--surface);border-radius:var(--radius);box-shadow:var(--elev);padding:14px 16px}
+  #side{width:330px;flex:none;overflow:hidden auto;background:var(--surface);border-radius:var(--radius);box-shadow:var(--elev);padding:14px 16px}
   #center{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--surface);border-radius:var(--radius);box-shadow:var(--elev);overflow:hidden}
   #stage{flex:1;display:flex;align-items:center;justify-content:center;padding:22px;min-height:0;position:relative;background:var(--stage);margin:10px 10px 0;border-radius:12px}
   #stage canvas{max-width:100%;max-height:100%;box-shadow:0 6px 28px rgba(0,0,0,.35);border-radius:2px}
@@ -60,7 +63,7 @@
   #tbar{display:flex;align-items:center;gap:8px;padding:10px 14px 6px;font-size:12px;color:var(--muted)}
   #tbar button{padding:5px 12px;font-size:12px}
   #tbar .sp{flex:1}
-  #thumbs{height:104px;display:flex;gap:10px;padding:6px 14px 12px;overflow-x:auto}
+  #thumbs{height:110px;flex:none;display:flex;gap:10px;padding:6px 14px 12px;overflow:auto hidden}
   #thumbs .t{height:82px;flex:none;position:relative;cursor:pointer;border:2px solid transparent;border-radius:10px;transition:border-color .15s}
   #thumbs .t.sel{border-color:var(--primary)}
   #thumbs .t img{height:78px;display:block;border-radius:8px}
@@ -128,7 +131,7 @@
   .pbox button.sec:hover:not(:disabled){background:var(--surface3)}
   .pbox input[type=text]{flex:1;width:auto;min-width:0}
   .tag{display:inline-block;background:var(--primary-soft);color:var(--primary);border-radius:6px;padding:1px 7px;margin:2px 3px 0 0;font-size:11px}
-  .hint{font-size:11px;color:var(--muted);margin:4px 0;line-height:1.45}
+  .hint{font-size:11px;color:var(--muted);margin:4px 0;line-height:1.45;overflow-wrap:anywhere}
 
   /* ----- splash (always dark) ----- */
   #splash{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;

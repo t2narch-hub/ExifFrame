@@ -1,3 +1,41 @@
+EXIFFRAME for macOS - Add borders + EXIF info to your photos
+============================================================
+(Tiếng Việt ở phần dưới / Vietnamese below)
+Runs on macOS 11 (Big Sur) or later, on both Apple Silicon and Intel Macs.
+
+INSTALL
+1. Unzip, then drag ExifFrame.app to the Applications folder.
+2. The first time, macOS blocks the app because it is not notarized by Apple. To open it:
+   - macOS 15 Sequoia or later: click "Done" on the warning -> System Settings ->
+     Privacy & Security -> scroll down, click "Open Anyway" next to ExifFrame ->
+     enter your password -> "Open Anyway" again.
+   - macOS 14 or earlier: right-click (Control+click) ExifFrame.app -> Open -> Open.
+   - Or in Terminal (any version):
+         xattr -cr /Applications/ExifFrame.app
+     then open the app normally.
+   You only need to do this once.
+
+USE
+- Drag photos into the window or click "+ Add photos", choose a look on the left, then export.
+- Exported photos: ~/Pictures/ExifFrame
+  (Export all / selected -> subfolder yymmdd_exif_styled_photos)
+- Select several photos: tick the box, Command+click, or Shift+click.
+- Presets: ~/Library/Application Support/ExifFrame/presets.json
+  To bring presets from Windows: click "Export presets" there, copy the .json file
+  to the Mac, then click "Import presets".
+- Quit: Command+Q or close the window.
+
+IF NO WINDOW APPEARS
+- Open the app again: it switches to your browser (Safari/Chrome).
+  To quit it then: right-click the ExifFrame icon in the Dock -> Quit
+  (or Activity Monitor -> ExifFrame -> Quit).
+
+UPDATES
+- ExifFrame checks for a new version on each launch, installs it and reopens.
+  If photos are open, it asks before restarting.
+- Click the version number next to the logo to check manually.
+
+
 EXIFFRAME cho macOS - Thêm khung viền + thông tin EXIF cho ảnh
 ==============================================================
 Chạy trên macOS 11 (Big Sur) trở lên, cả Mac chip Apple (M1/M2/M3/M4) lẫn Mac Intel.

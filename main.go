@@ -21,7 +21,7 @@ import (
 var indexHTML []byte
 
 // version is set at build time from the release tag (scripts/build.sh -X main.version=...).
-var version = "v1.04"
+var version = "v1.05"
 
 var outDir string
 var token string
