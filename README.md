@@ -59,7 +59,7 @@ Cần Go 1.24+, python3, zip (tùy chọn: [`rcodesign`](https://github.com/indy
 scripts/build.sh 1.02     # -> dist/ExifFrame.exe, dist/ExifFrame_macOS.zip
 ```
 
-Toàn bộ build chạy được trên Linux (không cần cgo / Xcode). Phát hành bản mới: đổi `var version = "v1.03"` trong `main.go` rồi push lên `main` — workflow `Release` tự build, tạo tag + bản phát hành, và các app đã cài sẽ tự cập nhật.
+Toàn bộ build chạy được trên Linux (không cần cgo / Xcode). Phát hành bản mới: đổi `var version = "v1.04"` trong `main.go` rồi push lên `main` — workflow `Release` tự build, tạo tag + bản phát hành, và các app đã cài sẽ tự cập nhật.
 
 ### Cấu trúc
 
